@@ -42,6 +42,18 @@ Measured on the first fold only (LightGBM baseline: 0.83595).
 | Ratios and a prediction from the original dataset | 0.83532 |
 | Logistic regression with splines | 0.83226 |
 
+### Has the stack reached its limit?
+
+Combining the same predictions differently did not help (clean stack: 0.837761).
+
+| Experiment | 5-fold AUC |
+|---|---|
+| Clean stack plus my four GPU models | 0.837761 |
+| Average of 16 stacks, each on a random half of the models | 0.837741 |
+| That average plus the full stack | 0.837758 |
+
+None of these was submitted.
+
 ## Reproduce
 
 You need [uv](https://docs.astral.sh/uv/), an authenticated Kaggle CLI, and to have accepted the competition rules. Run everything from this folder.
@@ -82,6 +94,7 @@ The `orig` and `all` variants of `src/fe.py` also need the [original dataset](ht
 - `kernel_nn/`: neural network and CatBoost on a T4 GPU
 - `kernel_stack_clean/`: best submission, with the author, source, license and weight of each model in `credits.csv`
 - `kernel_stack/`: first version of the stack, kept for comparison
+- `kernel_bag/`: averaged stacks, no gain
 - `kernel_guide/`: walkthrough notebook covering the whole project
 
 ## Credits

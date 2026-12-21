@@ -1,0 +1,20 @@
+{
+  "id": "yannickmagayane/s6e12-stack-bag",
+  "title": "s6e12-stack-bag",
+  "code_file": "bag.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_internet": false,
+  "dataset_sources": [
+    "dariushafshar/s6e12-oof-super-bank"
+  ],
+  "competition_sources": [
+    "playground-series-s6e12"
+  ],
+  "kernel_sources": [
+    "yannickmagayane/s6e12-xgb-t4",
+    "yannickmagayane/s6e12-nn-cat-t4"
+  ]
+}
