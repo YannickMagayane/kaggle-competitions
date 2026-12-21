@@ -1,0 +1,13 @@
+{
+  "id": "yannickmagayane/s6e12-lightgbm-cv-0-8358",
+  "title": "s6e12-lightgbm-cv-0-8358",
+  "code_file": "lgbm.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": false,
+  "enable_gpu": false,
+  "enable_internet": false,
+  "dataset_sources": [],
+  "competition_sources": ["playground-series-s6e12"],
+  "kernel_sources": []
+}
