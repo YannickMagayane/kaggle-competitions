@@ -1,0 +1,394 @@
+name,original_author,original_source,licence,weight
+superduperspacezebra_giraffe_v4_pure_nested,superduperspacezebra,dataset:superduperspacezebra/s6e12-giraffe-pure-oof-bank,CC0-1.0,-0.020207284760659736
+superduperspacezebra_giraffe_clean_glm94,superduperspacezebra,dataset:superduperspacezebra/s6e12-giraffe-pure-oof-bank,CC0-1.0,-0.33478745295880613
+sametsssx_fieldllr_lr,sametsssx,dataset:sametsssx/s6e12-oof-bank-glmboost-token-te,CC0-1.0,-0.05525889941989126
+subodhdahal_glm_boost_p16_10f3s,subodhdahal,dataset:subodhdahal/s6e12-oof-18-models,Attribution 4.0 International (CC BY 4.0),0.30126816707793586
+subodhdahal_gentf_d192_l4_e20_multi4_jr32c_10f1s,subodhdahal,dataset:subodhdahal/s6e12-oof-18-models,Attribution 4.0 International (CC BY 4.0),0.13683709564722524
+subodhdahal_gentf_d256_l6_e20_random_k32_5f3s,subodhdahal,dataset:subodhdahal/s6e12-oof-18-models,Attribution 4.0 International (CC BY 4.0),0.02783047276400868
+superduperspacezebra_giraffe_hybgen1m_fieldllr,superduperspacezebra,dataset:superduperspacezebra/s6e12-giraffe-pure-oof-bank,CC0-1.0,0.3552877943546837
+subodhdahal_gentf_d192_l4_e6_driver_jr_5f5s,subodhdahal,dataset:subodhdahal/s6e12-oof-18-models,Attribution 4.0 International (CC BY 4.0),0.022732786968660636
+subodhdahal_gentf_d192_l4_e20_random_k32_5f6s,subodhdahal,dataset:subodhdahal/s6e12-oof-18-models,Attribution 4.0 International (CC BY 4.0),-0.0009107823227671731
+subodhdahal_realmlp_intcat_s6e12_5f3s,subodhdahal,dataset:subodhdahal/s6e12-oof-18-models,Attribution 4.0 International (CC BY 4.0),0.0804046389563064
+superduperspacezebra_giraffe_hybgen1m_fieldllr_surp,superduperspacezebra,dataset:superduperspacezebra/s6e12-giraffe-pure-oof-bank,CC0-1.0,-0.3151740394795157
+sametsssx_fo10_mean,sametsssx,dataset:sametsssx/s6e12-oof-bank-glmboost-token-te,CC0-1.0,0.0765435392735406
+megayak_glm_boost_xgb,megayak,dataset:megayak/s6e12-own-member-predictions,CC0-1.0,0.04308711986768375
+georgymamarin_glm_boost_20_pairs,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,-0.1486912007766001
+superduperspacezebra_giraffe_pure_hierboost_xgb3,superduperspacezebra,dataset:superduperspacezebra/s6e12-giraffe-pure-oof-bank,CC0-1.0,0.12674499530332775
+sametsssx_glmboost_xgb3,sametsssx,dataset:sametsssx/s6e12-oof-bank-glmboost-token-te,CC0-1.0,0.07447514391654451
+megayak_glm_boost,megayak,dataset:megayak/s6e12-own-member-predictions,CC0-1.0,0.1144658599928815
+subodhdahal_gentf_d320_l8_e20_random_k32,subodhdahal,dataset:subodhdahal/s6e12-oof-18-models,Attribution 4.0 International (CC BY 4.0),0.010621392508296837
+superduperspacezebra_our5_k12_xgb_bpe_pmi_d4s_gpu,superduperspacezebra,dataset:superduperspacezebra/s6e12-hier-pvte-bpe-pmi-tabm-oof,CC0-1.0,0.07801739255574124
+georgymamarin_glm_boost_pairs_plus_triples,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,0.08786814037409728
+dimitriostsiakoulias_m016_xgb_b4_bin4096_npt5,dimitriostsiakoulias,dataset:dimitriostsiakoulias/s6e12-attrition-oof-test-predictions,CC0-1.0,0.07961689172230106
+sametsssx_glmboost_lgb4,sametsssx,dataset:sametsssx/s6e12-oof-bank-glmboost-token-te,CC0-1.0,0.021168764832590524
+dimitriostsiakoulias_m027_xgb_b4_optuna,dimitriostsiakoulias,dataset:dimitriostsiakoulias/s6e12-attrition-oof-test-predictions,CC0-1.0,-0.08037657296179287
+georgymamarin_gen_tf_d256_e20_e,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,0.04647531890378748
+georgymamarin_glm_boost_no_counts,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,0.031931425596295485
+subodhdahal_gentf_d192_l4_e6_reversed_jr_5f5s,subodhdahal,dataset:subodhdahal/s6e12-oof-18-models,Attribution 4.0 International (CC BY 4.0),0.12158026589329786
+georgymamarin_glm_boost_my3_pairs,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,-0.07415771859359652
+subodhdahal_gentf_d192_l4_e6_csv_jr_5f5s,subodhdahal,dataset:subodhdahal/s6e12-oof-18-models,Attribution 4.0 International (CC BY 4.0),0.09488850306905813
+monya1_realmlp_combo_drop15_s97,monya1,dataset:monya1/s6e12-diverse-members-oof-bank,CC0-1.0,0.06328745262048352
+georgymamarin_gen_tf_d256_e20_b,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,0.04094697964399333
+superduperspacezebra_giraffe_adacausal10_fieldllr,superduperspacezebra,dataset:superduperspacezebra/s6e12-giraffe-pure-oof-bank,CC0-1.0,0.09787036197549588
+mojjeed_xgb_glmboost_via_starter,Mohammed Majeed,notebook:mojjeed/s6e12-baseline-models-gpu,Apache 2.0 (Kaggle notebook default),-0.0645761561457189
+dimitriostsiakoulias_m022_lgbm_b4_d2_bin4096,dimitriostsiakoulias,dataset:dimitriostsiakoulias/s6e12-attrition-oof-test-predictions,CC0-1.0,0.11472411629157687
+georgymamarin_gen_tf_d256_e20_c,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,0.06645632234257531
+yekenot_realmlp_via_starter,Vladimir Demidov (yekenot),notebook:yekenot/ps-s6-e12-realmlp-pytabkit,Apache 2.0 (Kaggle notebook default),0.1924140674251834
+megayak_glm_boost_raw,megayak,dataset:megayak/s6e12-own-member-predictions,CC0-1.0,-0.08262419220522754
+next2060_realmlp_s46,next2060,dataset:next2060/s6e12-next2060-oof,CC0-1.0,0.11447940729948013
+next2060_realmlp_s42,next2060,dataset:next2060/s6e12-next2060-oof,CC0-1.0,0.10568730614816155
+superduperspacezebra_giraffe_pure_hierboost_cat4,superduperspacezebra,dataset:superduperspacezebra/s6e12-giraffe-pure-oof-bank,CC0-1.0,-0.035125873786027925
+next2060_realmlp_s44,next2060,dataset:next2060/s6e12-next2060-oof,CC0-1.0,-0.0747988815357168
+georgymamarin_gen_tf_d256_e20_a,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,0.012682455562728834
+next2060_realmlp_s43,next2060,dataset:next2060/s6e12-next2060-oof,CC0-1.0,-0.07154564484241044
+dimitriostsiakoulias_m007_lgbm_mste_k3,dimitriostsiakoulias,dataset:dimitriostsiakoulias/s6e12-attrition-oof-test-predictions,CC0-1.0,-0.0001540989072357411
+next2060_realmlp_dec1_s43,next2060,dataset:next2060/s6e12-next2060-oof,CC0-1.0,0.10703232307848232
+next2060_realmlp_s45,next2060,dataset:next2060/s6e12-next2060-oof,CC0-1.0,-0.03756109463533794
+jinusun_gen_tf_e20_s4,jinusun,dataset:jinusun/s6e12-generative-field-token-oof,CC0-1.0,0.08090636950688619
+jinusun_realmlp_pairs,jinusun,dataset:jinusun/s6e12-pair-token-members-oof,CC0-1.0,-0.10848861038497082
+dimitriostsiakoulias_m011_realmlp_b4_k3,dimitriostsiakoulias,dataset:dimitriostsiakoulias/s6e12-attrition-oof-test-predictions,CC0-1.0,-0.030962538728545697
+next2060_realmlp_dec1_s46,next2060,dataset:next2060/s6e12-next2060-oof,CC0-1.0,-0.03773914298749751
+georgymamarin_gen_tf_d320_e10,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,0.04811474657139908
+next2060_realmlp_dec1_s42,next2060,dataset:next2060/s6e12-next2060-oof,CC0-1.0,0.004477264062728087
+georgymamarin_gen_tf_d256_e10,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,0.01731905180320818
+dimitriostsiakoulias_m008_xgb_mste_k3,dimitriostsiakoulias,dataset:dimitriostsiakoulias/s6e12-attrition-oof-test-predictions,CC0-1.0,0.05837080166453395
+superduperspacezebra_our5_k12_xgb_bpe_pmi_sh3_gpu,superduperspacezebra,dataset:superduperspacezebra/s6e12-hier-pvte-bpe-pmi-tabm-oof,CC0-1.0,0.15011625353498592
+next2060_realmlp_dec1_s44,next2060,dataset:next2060/s6e12-next2060-oof,CC0-1.0,-0.16149336750264995
+next2060_realmlp_dec1_s45,next2060,dataset:next2060/s6e12-next2060-oof,CC0-1.0,-0.07506859248367498
+next2060_glmboost_pair,next2060,dataset:next2060/s6e12-next2060-oof,CC0-1.0,0.05837258119205665
+georgymamarin_glm_boost_no_pair_keys,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,0.03297346643709882
+subodhdahal_gentf_d192_l4_e6_driver_rev_jr_5f5s,subodhdahal,dataset:subodhdahal/s6e12-oof-18-models,Attribution 4.0 International (CC BY 4.0),0.002254289055836296
+georgymamarin_glm_boost_random_pairs_2,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,0.03715450587887605
+next2060_glmboost_pair_xgb,next2060,dataset:next2060/s6e12-next2060-oof,CC0-1.0,0.034492159160186504
+jinusun_gen_tf_e30_s6,jinusun,dataset:jinusun/s6e12-generative-field-token-oof,CC0-1.0,-0.03374250907991445
+georgymamarin_glm_boost_no_glm_start,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,-0.08774964371826659
+jinusun_gen_tf_e20_s5,jinusun,dataset:jinusun/s6e12-generative-field-token-oof,CC0-1.0,-0.022039005151963605
+georgymamarin_glm_boost_random_pairs_1,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,0.08648800052109959
+georgymamarin_glm_boost_random_pairs_3,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,-0.05778218792539539
+monya1_own_xgb_d2_pairte12,monya1,dataset:monya1/s6e12-hpvte-own-v4-oof,CC0-1.0,0.01351553808255378
+superduperspacezebra_our5_k12_xgb_bpe_pmi_d2_gpu,superduperspacezebra,dataset:superduperspacezebra/s6e12-hier-pvte-bpe-pmi-tabm-oof,CC0-1.0,0.0156461094915634
+monya1_own_v4_xgb_d2_hpvte,monya1,dataset:monya1/s6e12-hpvte-own-v4-oof,CC0-1.0,0.08318736748054388
+monya1_own_xgb_d2_pairte,monya1,dataset:monya1/s6e12-hpvte-own-v4-oof,CC0-1.0,0.0498966461502213
+megayak_step_boost_xgb,megayak,dataset:megayak/s6e12-own-member-predictions,CC0-1.0,0.11135100013845818
+dimitriostsiakoulias_m005_glm_init_lgbm,dimitriostsiakoulias,dataset:dimitriostsiakoulias/s6e12-attrition-oof-test-predictions,CC0-1.0,0.028817411234972272
+monya1_own_v4_xgb_d3_hpvte,monya1,dataset:monya1/s6e12-hpvte-own-v4-oof,CC0-1.0,-0.009658594909152338
+superduperspacezebra_giraffe_pure_hierboost_lgb4,superduperspacezebra,dataset:superduperspacezebra/s6e12-giraffe-pure-oof-bank,CC0-1.0,-0.2080991227531564
+megayak_step_boost,megayak,dataset:megayak/s6e12-own-member-predictions,CC0-1.0,0.1568632093041335
+georgymamarin_realmlp_tokens_plus_te,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,-0.30159000188440593
+superduperspacezebra_our5_k12_cb_bpe_pmi_d5_gpu,superduperspacezebra,dataset:superduperspacezebra/s6e12-hier-pvte-bpe-pmi-tabm-oof,CC0-1.0,-0.040085385291879834
+monya1_own_lgb_hpvte_l5_glmboost,monya1,dataset:monya1/s6e12-hpvte-own-v4-oof,CC0-1.0,-0.10933944518126869
+dimitriostsiakoulias_m037_r1b_fast_d192_ema,dimitriostsiakoulias,dataset:dimitriostsiakoulias/s6e12-attrition-oof-test-predictions,CC0-1.0,0.11809358899031641
+monya1_own_xgb_d3_pairte12,monya1,dataset:monya1/s6e12-hpvte-own-v4-oof,CC0-1.0,-0.04193054145274644
+superduperspacezebra_giraffe_hybgen1m_mean,superduperspacezebra,dataset:superduperspacezebra/s6e12-giraffe-pure-oof-bank,CC0-1.0,-0.07143208982023462
+dimitriostsiakoulias_m006_glm_feat_xgb,dimitriostsiakoulias,dataset:dimitriostsiakoulias/s6e12-attrition-oof-test-predictions,CC0-1.0,-0.008685684983371132
+georgymamarin_gen_tf_d256_e20_d,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,0.0014051615717911383
+monya1_own_lgb_hpvte_et_glmboost,monya1,dataset:monya1/s6e12-hpvte-own-v4-oof,CC0-1.0,-0.09149514988961513
+dimitriostsiakoulias_m010_catboost_b4_ctr,dimitriostsiakoulias,dataset:dimitriostsiakoulias/s6e12-attrition-oof-test-predictions,CC0-1.0,0.029971547071451728
+subodhdahal_xgb_shallow_tokens_vte_tte,subodhdahal,dataset:subodhdahal/s6e12-oof-18-models,Attribution 4.0 International (CC BY 4.0),0.0864196446259498
+dimitriostsiakoulias_m012_tabm_b4_k3,dimitriostsiakoulias,dataset:dimitriostsiakoulias/s6e12-attrition-oof-test-predictions,CC0-1.0,0.12561754991859117
+qiuqiuh_cat_pure47_d3,qiuqiuh,dataset:qiuqiuh/s6e12-gentf-surprise-oof-audit-bank,CC0-1.0,0.05167811555934622
+areebbb_xgb_te_d3,areebbb,dataset:areebbb/s6e12-screened-ga2m-token-realmlp-oof,CC0-1.0,0.16317990311625347
+areebbb_lgb_te_l3_pairte1,areebbb,dataset:areebbb/s6e12-screened-ga2m-token-realmlp-oof,CC0-1.0,-0.09738272193541829
+monya1_xgb_d2_multite_fe,monya1,dataset:monya1/s6e12-hpvte-own-v4-oof,CC0-1.0,-0.05068371067440653
+sametsssx_lgb3_val20_tok20,sametsssx,dataset:sametsssx/s6e12-oof-bank-glmboost-token-te,CC0-1.0,-0.03777222819759444
+megayak_lgb_te,megayak,dataset:megayak/s6e12-own-member-predictions,CC0-1.0,0.034655943064308296
+monya1_xgb_d3_te20,monya1,dataset:monya1/s6e12-hpvte-own-v4-oof,CC0-1.0,0.055101098000364446
+next2060_tabm,next2060,dataset:next2060/s6e12-next2060-oof,CC0-1.0,-0.0016454875682128656
+georgymamarin_gen_tf_d192_e10,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,0.13577663254538463
+asteriospanoras_lgbl3_s11,asteriospanoras,dataset:asteriospanoras/s6e12-starter-assets,CC0-1.0,0.04626160370914408
+georgymamarin_xgb_d3_value_te_earlystop,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,0.09553715926874302
+qiuqiuh_cat_pure47_d4,qiuqiuh,dataset:qiuqiuh/s6e12-gentf-surprise-oof-audit-bank,CC0-1.0,-0.036643972491899345
+sametsssx_xgb3_val20_tok20,sametsssx,dataset:sametsssx/s6e12-oof-bank-glmboost-token-te,CC0-1.0,-0.06392655153871818
+georgymamarin_xgb_d3_value_te,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,-0.10705539437551875
+georgymamarin_xgb_d3_value_te_lrstart,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,0.006338087497900047
+areebbb_xgb_te_d3_pairte1,areebbb,dataset:areebbb/s6e12-screened-ga2m-token-realmlp-oof,CC0-1.0,0.04179548871346205
+goodpjw2008_lgb_te_l3_sm100_via_starter,goodpjw2008,dataset:goodpjw2008/s6e12-attrition-series-artifacts,CC0-1.0,0.06959742457801824
+sametsssx_lgb3_val5_val200,sametsssx,dataset:sametsssx/s6e12-oof-bank-glmboost-token-te,CC0-1.0,-0.01073390239182874
+emanuellcs_xgb_offset_ham_via_starter,Emanuel Lazaro,notebook:emanuellcs/predicting-employee-attrition-harme,Apache 2.0 (Kaggle notebook default),0.025774165979572956
+jinusun_gen_tf_bag,jinusun,dataset:jinusun/s6e12-generative-field-token-oof,CC0-1.0,-0.03236845630640861
+asteriospanoras_lgbl3_s12,asteriospanoras,dataset:asteriospanoras/s6e12-starter-assets,CC0-1.0,-0.005023472827693181
+areebbb_lgb_te_l3_s2,areebbb,dataset:areebbb/s6e12-screened-ga2m-token-realmlp-oof,CC0-1.0,0.036669358120602735
+subodhdahal_cat_tuned_tokens_vte_tte,subodhdahal,dataset:subodhdahal/s6e12-oof-18-models,Attribution 4.0 International (CC BY 4.0),-0.06018695471484218
+dimitriostsiakoulias_m015_realmlp_b4_smooth,dimitriostsiakoulias,dataset:dimitriostsiakoulias/s6e12-attrition-oof-test-predictions,CC0-1.0,-0.01822006304284853
+megayak_xgb_te,megayak,dataset:megayak/s6e12-own-member-predictions,CC0-1.0,-0.032708586822306346
+qiuqiuh_cat_pure47_d5,qiuqiuh,dataset:qiuqiuh/s6e12-gentf-surprise-oof-audit-bank,CC0-1.0,-0.1514820813149747
+goodpjw2008_xgb_te_d3_via_starter,goodpjw2008,dataset:goodpjw2008/s6e12-attrition-series-artifacts,CC0-1.0,0.09249278727149425
+georgymamarin_lgb_l3_value_te,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,0.044136576937602416
+sametsssx_lgb3_val20,sametsssx,dataset:sametsssx/s6e12-oof-bank-glmboost-token-te,CC0-1.0,-0.012249885065225768
+asteriospanoras_xgbd3_s21,asteriospanoras,dataset:asteriospanoras/s6e12-starter-assets,CC0-1.0,-0.03496326766504622
+noir1112_xgb3_te_glm,noir1112,dataset:noir1112/s6e12-attrition-oof-and-test-prediction-bank,Attribution 4.0 International (CC BY 4.0),0.02807545904488399
+areebbb_hyp_v1a_promo,areebbb,dataset:areebbb/s6e12-screened-ga2m-token-realmlp-oof,CC0-1.0,0.1062927182699265
+megayak_cb_tok,megayak,dataset:megayak/s6e12-own-member-predictions,CC0-1.0,0.042616570131529634
+areebbb_hyp_v1b_career,areebbb,dataset:areebbb/s6e12-screened-ga2m-token-realmlp-oof,CC0-1.0,0.043866947315876315
+areebbb_lgb_te_l3_s1,areebbb,dataset:areebbb/s6e12-screened-ga2m-token-realmlp-oof,CC0-1.0,-0.03316136072543383
+monya1_lgb_l3_multite_fe,monya1,dataset:monya1/s6e12-hpvte-own-v4-oof,CC0-1.0,-0.07538551591456265
+superduperspacezebra_our5_k16_a5f_xgb_hpvte_d4_gpu,superduperspacezebra,dataset:superduperspacezebra/s6e12-hier-pvte-bpe-pmi-tabm-oof,CC0-1.0,-0.1418621508634316
+areebbb_hyp_v0_incumbent,areebbb,dataset:areebbb/s6e12-screened-ga2m-token-realmlp-oof,CC0-1.0,-0.06261557777311073
+asteriospanoras_xgbd3_s22,asteriospanoras,dataset:asteriospanoras/s6e12-starter-assets,CC0-1.0,0.015997003604584743
+georgymamarin_realmlp_tokens_5seeds_exact,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,0.1284243765944446
+qiuqiuh_cat_pure47_d2,qiuqiuh,dataset:qiuqiuh/s6e12-gentf-surprise-oof-audit-bank,CC0-1.0,-0.13577498045715417
+superduperspacezebra_our5_k13_a5f_lgb_sd4_std,superduperspacezebra,dataset:superduperspacezebra/s6e12-hier-pvte-bpe-pmi-tabm-oof,CC0-1.0,0.13528122154937475
+qiuqiuh_xgb_v2_d4,qiuqiuh,dataset:qiuqiuh/s6e12-gentf-surprise-oof-audit-bank,CC0-1.0,0.06874843202126438
+georgymamarin_realmlp_tokens_5seeds,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,0.13415306225342571
+monya1_own_cb_d4_pairte12,monya1,dataset:monya1/s6e12-hpvte-own-v4-oof,CC0-1.0,0.013285644433389641
+sametsssx_fo10_rev,sametsssx,dataset:sametsssx/s6e12-oof-bank-glmboost-token-te,CC0-1.0,0.1340916783688524
+areebbb_lgb_te_l3_pairte6,areebbb,dataset:areebbb/s6e12-screened-ga2m-token-realmlp-oof,CC0-1.0,0.053038956012709866
+monya1_lgb_l3_te20,monya1,dataset:monya1/s6e12-hpvte-own-v4-oof,CC0-1.0,-0.057684937791833944
+dimitriostsiakoulias_m038_r1b_hybrid_rev_ema,dimitriostsiakoulias,dataset:dimitriostsiakoulias/s6e12-attrition-oof-test-predictions,CC0-1.0,0.08528076688778163
+asteriospanoras_lgbl3_s13,asteriospanoras,dataset:asteriospanoras/s6e12-starter-assets,CC0-1.0,-0.14235659772162
+qiuqiuh_pure_bayes_llr28_calib,qiuqiuh,dataset:qiuqiuh/s6e12-gentf-surprise-oof-audit-bank,CC0-1.0,0.15366308827070577
+qiuqiuh_xgb_v2_d3,qiuqiuh,dataset:qiuqiuh/s6e12-gentf-surprise-oof-audit-bank,CC0-1.0,-0.04546617452450957
+georgymamarin_ebm_ga2m_30pairs,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,-0.0032469197185567393
+georgymamarin_lgb_d2_notebook,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,0.10474211952447074
+monya1_own_v4_cb_d4_hpvte,monya1,dataset:monya1/s6e12-hpvte-own-v4-oof,CC0-1.0,-0.008365980398327448
+dariushafshar_flag_shallow_lightgbm,dariushafshar,dataset:dariushafshar/s6e12-oof-super-bank,CC0-1.0,0.08647127610480676
+superduperspacezebra_our5_k16_a5f_xgb_hpvte_d5_gpu,superduperspacezebra,dataset:superduperspacezebra/s6e12-hier-pvte-bpe-pmi-tabm-oof,CC0-1.0,0.004868170508281884
+monya1_own_v4_cb_d6_hpvte,monya1,dataset:monya1/s6e12-hpvte-own-v4-oof,CC0-1.0,0.18482950301779058
+jinusun_cbtok_d6,jinusun,dataset:jinusun/s6e12-catboost-value-token-oof,CC0-1.0,-0.0430972647990251
+subodhdahal_xgb_tuned_10f3s,subodhdahal,dataset:subodhdahal/s6e12-oof-18-models,Attribution 4.0 International (CC BY 4.0),0.05174733551993671
+qiuqiuh_dcnv2_ple_fe,qiuqiuh,dataset:qiuqiuh/s6e12-gentf-surprise-oof-audit-bank,CC0-1.0,-0.08316415190930981
+jinusun_gen_tf_s2,jinusun,dataset:jinusun/s6e12-generative-field-token-oof,CC0-1.0,0.04168353378104414
+noir1112_lgb4_te_glm,noir1112,dataset:noir1112/s6e12-attrition-oof-and-test-prediction-bank,Attribution 4.0 International (CC BY 4.0),-0.0703433778578727
+georgymamarin_xgb_d2_te_lrstart,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,0.10978266246867223
+qiuqiuh_lgb_fe_d2,qiuqiuh,dataset:qiuqiuh/s6e12-gentf-surprise-oof-audit-bank,CC0-1.0,0.04016926736578595
+georgymamarin_xgb_d2_te_lrstart_cpu_rerun,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,-0.057022762425600754
+mojjeed_cat_tok_via_starter,Mohammed Majeed,notebook:mojjeed/s6e12-baseline-models-gpu,Apache 2.0 (Kaggle notebook default),0.08467112140585555
+qiuqiuh_lgb_fe_d3,qiuqiuh,dataset:qiuqiuh/s6e12-gentf-surprise-oof-audit-bank,CC0-1.0,0.02253143170871183
+qiuqiuh_pure_bayes_ar_gentf,qiuqiuh,dataset:qiuqiuh/s6e12-gentf-surprise-oof-audit-bank,CC0-1.0,-0.06252949355561765
+goodpjw2008_lgb_pair_te_l4_via_starter,goodpjw2008,dataset:goodpjw2008/s6e12-attrition-series-artifacts,CC0-1.0,-0.030517031967841703
+monya1_cb_d6_te20,monya1,dataset:monya1/s6e12-hpvte-own-v4-oof,CC0-1.0,0.04010366899819064
+superduperspacezebra_our5_k13_a5f_lgb_gd4_gam,superduperspacezebra,dataset:superduperspacezebra/s6e12-hier-pvte-bpe-pmi-tabm-oof,CC0-1.0,-0.025523447149288486
+qiuqiuh_tabm_ple_fe,qiuqiuh,dataset:qiuqiuh/s6e12-gentf-surprise-oof-audit-bank,CC0-1.0,0.033699329837927436
+georgymamarin_gen_tf_d192_e10_b,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,-0.0795538744748206
+alexchilton_cat_allcategorical_via_starter,alex chilton,notebook:alexchilton/s6e12-attrition-gbdt-glm-stack-lb-0-83812,Apache 2.0 (Kaggle notebook default),0.12964819595613802
+georgymamarin_xgb_d3_te_lrstart,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,-0.15155805179479526
+subodhdahal_gentf_d192_l4_e20_random_k32_jr,subodhdahal,dataset:subodhdahal/s6e12-oof-18-models,Attribution 4.0 International (CC BY 4.0),-0.07427316372038749
+qiuqiuh_cat_dual_clean_d5,qiuqiuh,dataset:qiuqiuh/s6e12-gentf-surprise-oof-audit-bank,CC0-1.0,0.036734568533952995
+monya1_cb_d6_te20_via_starter,monya1 (Alen Sheriyazdanov),notebook:monya1/s6e12-sparse-staircase-glm-shallow-gpu-stack,Apache 2.0 (Kaggle notebook default),-0.04271875602098996
+qiuqiuh_lgb_hier_nll_d4,qiuqiuh,dataset:qiuqiuh/s6e12-gentf-surprise-oof-audit-bank,CC0-1.0,0.10696702761374112
+areebbb_hyp_v3_origscore,areebbb,dataset:areebbb/s6e12-screened-ga2m-token-realmlp-oof,CC0-1.0,-0.019034198323033668
+georgymamarin_xgb_d2_raw_lrstart,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,-0.01700747874506443
+goodpjw2008_lgb_te_l8_r_via_starter,goodpjw2008,dataset:goodpjw2008/s6e12-attrition-series-artifacts,CC0-1.0,-0.14768220855042347
+sametsssx_fo10_perm,sametsssx,dataset:sametsssx/s6e12-oof-bank-glmboost-token-te,CC0-1.0,0.06127813088891148
+subodhdahal_gam_boost_tok,subodhdahal,dataset:subodhdahal/s6e12-oof-18-models,Attribution 4.0 International (CC BY 4.0),-0.010120798225657155
+subodhdahal_gam_boost,subodhdahal,dataset:subodhdahal/s6e12-oof-18-models,Attribution 4.0 International (CC BY 4.0),0.09285983794418946
+abulrob_xgb_tuned0,abulrob,dataset:abulrob/s6e12-artifacts,CC0-1.0,0.23517378798872113
+aphoristicartist_tree_anchor,aphoristicartist,dataset:aphoristicartist/s6e12-tabm-realmlp-oof,CC0-1.0,-0.1176510506841894
+dimitriostsiakoulias_m013_catboost_zero_te_ctr,dimitriostsiakoulias,dataset:dimitriostsiakoulias/s6e12-attrition-oof-test-predictions,CC0-1.0,0.014322705391172889
+georgymamarin_gam_boost_earlystop,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,0.012380654882827313
+superduperspacezebra_our5_k13_a5f_hgb_d4_std,superduperspacezebra,dataset:superduperspacezebra/s6e12-hier-pvte-bpe-pmi-tabm-oof,CC0-1.0,-0.006318585560137721
+jinusun_cbtok_pairs_d6,jinusun,dataset:jinusun/s6e12-pair-token-members-oof,CC0-1.0,0.04500756610943396
+superduperspacezebra_our5_k15_a5f_tabm16_bpe_pmi,superduperspacezebra,dataset:superduperspacezebra/s6e12-hier-pvte-bpe-pmi-tabm-oof,CC0-1.0,-0.07078588481279095
+superduperspacezebra_our5_k13_a5f_lgb_sh4_gam,superduperspacezebra,dataset:superduperspacezebra/s6e12-hier-pvte-bpe-pmi-tabm-oof,CC0-1.0,0.13554524997195921
+georgymamarin_gam_boost,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,-0.031713383712827246
+georgymamarin_xgb_d2_pairkeys5,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,0.05372125635533287
+georgymamarin_xgb_d3_raw_lrstart,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,-0.0662093475955513
+superduperspacezebra_giraffe_adacausal10_mean,superduperspacezebra,dataset:superduperspacezebra/s6e12-giraffe-pure-oof-bank,CC0-1.0,-0.012426961883541981
+jinusun_gen_tf_s1,jinusun,dataset:jinusun/s6e12-generative-field-token-oof,CC0-1.0,-0.033062819876627667
+areebbb_gamboost_l4,areebbb,dataset:areebbb/s6e12-screened-ga2m-token-realmlp-oof,CC0-1.0,0.020476669616477452
+monya1_cb_d4_fe_te,monya1,dataset:monya1/s6e12-hpvte-own-v4-oof,CC0-1.0,-0.05209590416547767
+abulrob_cat_seed2,abulrob,dataset:abulrob/s6e12-artifacts,CC0-1.0,0.11587353114601216
+abulrob_cat_seed3,abulrob,dataset:abulrob/s6e12-artifacts,CC0-1.0,-0.10133035684042352
+jinusun_gen_tf,jinusun,dataset:jinusun/s6e12-generative-field-token-oof,CC0-1.0,-0.03160260229920047
+georgymamarin_gen_tf_author_settings,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,-0.07381168456889933
+georgymamarin_xgb_d2_knn_to_original,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,-0.05806627656472552
+abulrob_xgb_tuned1,abulrob,dataset:abulrob/s6e12-artifacts,CC0-1.0,-0.09034206612701802
+jinusun_gen_tf_s3,jinusun,dataset:jinusun/s6e12-generative-field-token-oof,CC0-1.0,-0.07174419056487964
+georgymamarin_xgb_d2_knn_to_random_rows,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,0.060611001153007965
+superduperspacezebra_our5_k16_a5f_cb_hpvte_d6_gpu,superduperspacezebra,dataset:superduperspacezebra/s6e12-hier-pvte-bpe-pmi-tabm-oof,CC0-1.0,-0.044731648608623914
+megayak_glm_step,megayak,dataset:megayak/s6e12-own-member-predictions,CC0-1.0,-0.038643413202212366
+georgymamarin_realmlp_tokens_noval,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,0.041075922600573335
+qiuqiuh_gentf_v4_swiglu,qiuqiuh,dataset:qiuqiuh/s6e12-gentf-surprise-oof-audit-bank,CC0-1.0,0.10782579199901518
+georgymamarin_lgb_l3_no_value_te,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,-0.05162348215143464
+sametsssx_fo10_driver,sametsssx,dataset:sametsssx/s6e12-oof-bank-glmboost-token-te,CC0-1.0,0.015898022500870402
+georgymamarin_realmlp_tokens_gpjw,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,-0.03992321903707947
+superduperspacezebra_our5_k15_a5f_plrmlp_bpe_pmi,superduperspacezebra,dataset:superduperspacezebra/s6e12-hier-pvte-bpe-pmi-tabm-oof,CC0-1.0,-0.03249205072447094
+areebbb_realmlp_tok,areebbb,dataset:areebbb/s6e12-screened-ga2m-token-realmlp-oof,CC0-1.0,0.037920540362060266
+superduperspacezebra_our5_k16_a5f_cb_hpvte_d4_gpu,superduperspacezebra,dataset:superduperspacezebra/s6e12-hier-pvte-bpe-pmi-tabm-oof,CC0-1.0,-0.010133252860794346
+georgymamarin_pairs_via_starter,Georgy Mamarin,notebook:georgymamarin/s6e12-lb-0-83733-3-pairs-carry-3-4-of-pair-gain,Apache 2.0 (Kaggle notebook default),0.17533939409668647
+areebbb_hyp_v2_origrows,areebbb,dataset:areebbb/s6e12-screened-ga2m-token-realmlp-oof,CC0-1.0,0.05205663909008848
+qiuqiuh_gentf_v3,qiuqiuh,dataset:qiuqiuh/s6e12-gentf-surprise-oof-audit-bank,CC0-1.0,0.030673370395647537
+abulrob_cat_tuned1,abulrob,dataset:abulrob/s6e12-artifacts,CC0-1.0,0.09473560301606893
+abulrob_cat_tuned0,abulrob,dataset:abulrob/s6e12-artifacts,CC0-1.0,0.03248017015406059
+georgymamarin_xgb_d4_raw_lrstart,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,-0.1295412226219494
+qiuqiuh_lgb_et_d5,qiuqiuh,dataset:qiuqiuh/s6e12-gentf-surprise-oof-audit-bank,CC0-1.0,0.06745109348942473
+qiuqiuh_lgb_orig_aug_d2,qiuqiuh,dataset:qiuqiuh/s6e12-gentf-surprise-oof-audit-bank,CC0-1.0,-0.05577440624607167
+godofthunder2407_lgbm_champion,godofthunder2407,dataset:godofthunder2407/s6e12-lightgbm-ensemble,MIT,0.004612197270673471
+godofthunder2407_lgbm_3_10000,godofthunder2407,dataset:godofthunder2407/s6e12-lightgbm-ensemble,MIT,-0.034696647875337945
+dimitriostsiakoulias_m009_lgbm_raw_hi_bin,dimitriostsiakoulias,dataset:dimitriostsiakoulias/s6e12-attrition-oof-test-predictions,CC0-1.0,0.006707103845283774
+amanatar_lgb_v4,amanatar,dataset:amanatar/s6e12-5fold-canonical-oof-bank,apache-2.0,0.06925290192073029
+superduperspacezebra_giraffe_halnet_v2,superduperspacezebra,dataset:superduperspacezebra/s6e12-giraffe-pure-oof-bank,CC0-1.0,0.007753132496793801
+abulrob_lgbm_tuned1,abulrob,dataset:abulrob/s6e12-artifacts,CC0-1.0,0.03661424839356568
+dhananjayk2609_xgb_orig,dhananjayk2609,dataset:dhananjayk2609/s6e12-attrition-own-members,CC0-1.0,0.038697759647063686
+megayak_lgb_raw,megayak,dataset:megayak/s6e12-own-member-predictions,CC0-1.0,-0.019602230747880867
+georgymamarin_xgb_te_nostart,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,-0.16116876848364595
+mojjeed_glm_te_via_starter,Mohammed Majeed,notebook:mojjeed/s6e12-baseline-models-gpu,Apache 2.0 (Kaggle notebook default),-0.023377741903177627
+dimitriostsiakoulias_m004_token_pair_glm,dimitriostsiakoulias,dataset:dimitriostsiakoulias/s6e12-attrition-oof-test-predictions,CC0-1.0,-0.114067828801659
+amanatar_xgb_v5,amanatar,dataset:amanatar/s6e12-5fold-canonical-oof-bank,apache-2.0,0.08286125739698688
+amanatar_lgb_v3,amanatar,dataset:amanatar/s6e12-5fold-canonical-oof-bank,apache-2.0,0.160055388913344
+godofthunder2407_lgbm_5,godofthunder2407,dataset:godofthunder2407/s6e12-lightgbm-ensemble,MIT,-0.03396203424294215
+abulrob_xgb_a,abulrob,dataset:abulrob/s6e12-artifacts,CC0-1.0,0.000780815531077847
+godofthunder2407_lgbm_7,godofthunder2407,dataset:godofthunder2407/s6e12-lightgbm-ensemble,MIT,0.07932809954286013
+abulrob_lgbm_tuned0,abulrob,dataset:abulrob/s6e12-artifacts,CC0-1.0,0.04785956117739395
+amanatar_xgb_v3,amanatar,dataset:amanatar/s6e12-5fold-canonical-oof-bank,apache-2.0,0.027372483635356146
+monya1_own_ga2m_c0_005,monya1,dataset:monya1/s6e12-hpvte-own-v4-oof,CC0-1.0,-0.07259921670712034
+superduperspacezebra_our5_k15_a5f_dcnv2_bpe_pmi,superduperspacezebra,dataset:superduperspacezebra/s6e12-hier-pvte-bpe-pmi-tabm-oof,CC0-1.0,-0.08289467849617144
+dhananjayk2609_lgb_orig,dhananjayk2609,dataset:dhananjayk2609/s6e12-attrition-own-members,CC0-1.0,0.1714184804521627
+georgymamarin_catboost_raw,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,-0.019465583349833334
+zhurunda_lgb_lr_init_3way,zhurunda,dataset:zhurunda/s6e12-attrition-oof-bank,Attribution 4.0 International (CC BY 4.0),-0.1608078607422542
+dhananjayk2609_lgb_raw,dhananjayk2609,dataset:dhananjayk2609/s6e12-attrition-own-members,CC0-1.0,0.03414525223318231
+georgymamarin_lgb_raw,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,-0.07792753309782942
+abulrob_lgbm_tuned2,abulrob,dataset:abulrob/s6e12-artifacts,CC0-1.0,-0.02187629081309499
+alexchilton_lgb_te_2leaves_via_starter,alex chilton,notebook:alexchilton/s6e12-attrition-gbdt-glm-stack-lb-0-83812,Apache 2.0 (Kaggle notebook default),-0.10478314911281802
+qiuqiuh_gam_v2_nll_pmi,qiuqiuh,dataset:qiuqiuh/s6e12-gentf-surprise-oof-audit-bank,CC0-1.0,0.1370136671057995
+georgymamarin_xgb_d2_pairkeys6_exact,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,-0.0190664437822565
+monya1_own_ga2m_c0_01,monya1,dataset:monya1/s6e12-hpvte-own-v4-oof,CC0-1.0,0.005015969611023546
+qiuqiuh_sk_hgb_d4,qiuqiuh,dataset:qiuqiuh/s6e12-gentf-surprise-oof-audit-bank,CC0-1.0,-0.110564955159536
+amanatar_gentf_2ord_fieldllr,amanatar,dataset:amanatar/s6e12-5fold-canonical-oof-bank,apache-2.0,0.004167607488083905
+aphoristicartist_tabm_s42,aphoristicartist,dataset:aphoristicartist/s6e12-tabm-realmlp-oof,CC0-1.0,0.07211833097059907
+aphoristicartist_tabm_s43,aphoristicartist,dataset:aphoristicartist/s6e12-tabm-realmlp-oof,CC0-1.0,0.040991775485971535
+monya1_own_ga2m_c0_0025,monya1,dataset:monya1/s6e12-hpvte-own-v4-oof,CC0-1.0,0.007030960920444115
+noir1112_catboost,noir1112,dataset:noir1112/s6e12-attrition-oof-and-test-prediction-bank,Attribution 4.0 International (CC BY 4.0),-0.03500515891398595
+qiuqiuh_lgb_glm_boost_d3,qiuqiuh,dataset:qiuqiuh/s6e12-gentf-surprise-oof-audit-bank,CC0-1.0,-0.3827601965557774
+qiuqiuh_lgb_d1_stumps,qiuqiuh,dataset:qiuqiuh/s6e12-gentf-surprise-oof-audit-bank,CC0-1.0,-0.0526658297270694
+megayak_glm_cnt,megayak,dataset:megayak/s6e12-own-member-predictions,CC0-1.0,0.038787139961909335
+zhurunda_lgb_shallow,zhurunda,dataset:zhurunda/s6e12-attrition-oof-bank,Attribution 4.0 International (CC BY 4.0),0.012116445742232466
+dimitriostsiakoulias_m018_r1b_causal,dimitriostsiakoulias,dataset:dimitriostsiakoulias/s6e12-attrition-oof-test-predictions,CC0-1.0,0.06161979310361697
+amanatar_cat_v5,amanatar,dataset:amanatar/s6e12-5fold-canonical-oof-bank,apache-2.0,-0.059412189812279366
+amanatar_cat_v3,amanatar,dataset:amanatar/s6e12-5fold-canonical-oof-bank,apache-2.0,0.02001926099849658
+monya1_xgb_glmboost_d3_via_starter,monya1 (Alen Sheriyazdanov),notebook:monya1/s6e12-sparse-staircase-glm-shallow-gpu-stack,Apache 2.0 (Kaggle notebook default),0.04532928561261313
+areebbb_lgb,areebbb,dataset:areebbb/s6e12-screened-ga2m-token-realmlp-oof,CC0-1.0,0.03278179725087853
+zhurunda_xgb_depth3,zhurunda,dataset:zhurunda/s6e12-attrition-oof-bank,Attribution 4.0 International (CC BY 4.0),0.12631763419448028
+areebbb_cb,areebbb,dataset:areebbb/s6e12-screened-ga2m-token-realmlp-oof,CC0-1.0,-0.1289640704734365
+dimitriostsiakoulias_m035_r1b_causal_perm7,dimitriostsiakoulias,dataset:dimitriostsiakoulias/s6e12-attrition-oof-test-predictions,CC0-1.0,-0.0018042878452294135
+qiuqiuh_gam_1d_poly2,qiuqiuh,dataset:qiuqiuh/s6e12-gentf-surprise-oof-audit-bank,CC0-1.0,0.22887092615218835
+superduperspacezebra_giraffe_recgen_fieldllr,superduperspacezebra,dataset:superduperspacezebra/s6e12-giraffe-pure-oof-bank,CC0-1.0,0.004088337907549123
+alexchilton_catboost_via_starter,alex chilton,notebook:alexchilton/s6e12-attrition-gbdt-glm-stack-lb-0-83812,Apache 2.0 (Kaggle notebook default),0.13630348996036512
+monya1_ga2m_screened_c0_02,monya1,dataset:monya1/s6e12-hpvte-own-v4-oof,CC0-1.0,0.10116279307686271
+monya1_lgb_pairte_glmboost_via_starter,monya1 (Alen Sheriyazdanov),notebook:monya1/s6e12-sparse-staircase-glm-shallow-gpu-stack,Apache 2.0 (Kaggle notebook default),0.01708676122974477
+amanatar_xgb_v6,amanatar,dataset:amanatar/s6e12-5fold-canonical-oof-bank,apache-2.0,-0.22438004636760744
+monya1_lgb_pairs_glminit,monya1,dataset:monya1/s6e12-diverse-members-oof-bank,CC0-1.0,0.1379863048275017
+monya1_xgb_glmboost_d2_via_starter,monya1 (Alen Sheriyazdanov),notebook:monya1/s6e12-sparse-staircase-glm-shallow-gpu-stack,Apache 2.0 (Kaggle notebook default),-0.11558263005719581
+noir1112_lgbm,noir1112,dataset:noir1112/s6e12-attrition-oof-and-test-prediction-bank,Attribution 4.0 International (CC BY 4.0),-0.03599323820663143
+dimitriostsiakoulias_m002_xgb_baseline,dimitriostsiakoulias,dataset:dimitriostsiakoulias/s6e12-attrition-oof-test-predictions,CC0-1.0,0.02260791623083204
+areebbb_ga2m_k15,areebbb,dataset:areebbb/s6e12-screened-ga2m-token-realmlp-oof,CC0-1.0,0.03235042060498184
+dimitriostsiakoulias_m001_lgbm_baseline,dimitriostsiakoulias,dataset:dimitriostsiakoulias/s6e12-attrition-oof-test-predictions,CC0-1.0,-0.155723222796607
+abulrob_cat_nofe,abulrob,dataset:abulrob/s6e12-artifacts,CC0-1.0,-0.020374619948677564
+areebbb_realmlp_raw,areebbb,dataset:areebbb/s6e12-screened-ga2m-token-realmlp-oof,CC0-1.0,0.09034687054013832
+amanatar_lgb_v6,amanatar,dataset:amanatar/s6e12-5fold-canonical-oof-bank,apache-2.0,-0.29881228926258546
+monya1_own_pair_cross_nn,monya1,dataset:monya1/s6e12-hpvte-own-v4-oof,CC0-1.0,-0.07742665494036233
+zhurunda_cat_depth5,zhurunda,dataset:zhurunda/s6e12-attrition-oof-bank,Attribution 4.0 International (CC BY 4.0),-0.026179995843853925
+dimitriostsiakoulias_m028_r1b_causal_perm4,dimitriostsiakoulias,dataset:dimitriostsiakoulias/s6e12-attrition-oof-test-predictions,CC0-1.0,0.03753913614425886
+georgymamarin_realmlp_raw_30ep,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,0.054701777925373625
+georgymamarin_xgb_d1_raw_lrstart,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,0.14710120681394442
+monya1_nn_token_resmlp_via_starter,monya1 (Alen Sheriyazdanov),notebook:monya1/s6e12-sparse-staircase-glm-shallow-gpu-stack,Apache 2.0 (Kaggle notebook default),0.12444419023859371
+superduperspacezebra_giraffe_pure_hierglm,superduperspacezebra,dataset:superduperspacezebra/s6e12-giraffe-pure-oof-bank,CC0-1.0,0.07745477438775113
+dariushafshar_flag_catboost,dariushafshar,dataset:dariushafshar/s6e12-oof-super-bank,CC0-1.0,0.015150716514852855
+monya1_nn_plr_swiglu,monya1,dataset:monya1/s6e12-hpvte-own-v4-oof,CC0-1.0,-0.028223451462058187
+superduperspacezebra_giraffe_hybgen1m_drv_desc,superduperspacezebra,dataset:superduperspacezebra/s6e12-giraffe-pure-oof-bank,CC0-1.0,0.05421386955058607
+aphoristicartist_realmlp_s42,aphoristicartist,dataset:aphoristicartist/s6e12-tabm-realmlp-oof,CC0-1.0,0.03477425085288772
+aphoristicartist_realmlp_s43,aphoristicartist,dataset:aphoristicartist/s6e12-tabm-realmlp-oof,CC0-1.0,-0.04862311267485392
+superduperspacezebra_giraffe_recgen_mean,superduperspacezebra,dataset:superduperspacezebra/s6e12-giraffe-pure-oof-bank,CC0-1.0,-0.053555734404895305
+dariushafshar_flag_lightgbm,dariushafshar,dataset:dariushafshar/s6e12-oof-super-bank,CC0-1.0,0.03202298752773329
+goodpjw2008_realmlp_base_via_starter,goodpjw2008,dataset:goodpjw2008/s6e12-attrition-series-artifacts,CC0-1.0,-0.15576754583006008
+emanuellcs_ham_aniso_via_starter,Emanuel Lazaro,notebook:emanuellcs/predicting-employee-attrition-harme,Apache 2.0 (Kaggle notebook default),-0.0838458288935838
+megayak_glm_te,megayak,dataset:megayak/s6e12-own-member-predictions,CC0-1.0,-0.16488044525210654
+zhurunda_lgb_mid,zhurunda,dataset:zhurunda/s6e12-attrition-oof-bank,Attribution 4.0 International (CC BY 4.0),0.05187170114356108
+areebbb_ga2m_k5,areebbb,dataset:areebbb/s6e12-screened-ga2m-token-realmlp-oof,CC0-1.0,-0.007944510687656165
+alexchilton_xgboost_via_starter,alex chilton,notebook:alexchilton/s6e12-attrition-gbdt-glm-stack-lb-0-83812,Apache 2.0 (Kaggle notebook default),-0.02295656810529731
+sametsssx_fo10_csv,sametsssx,dataset:sametsssx/s6e12-oof-bank-glmboost-token-te,CC0-1.0,0.0932945920800363
+mojjeed_lr_step_via_starter,Mohammed Majeed,notebook:mojjeed/s6e12-baseline-models-gpu,Apache 2.0 (Kaggle notebook default),0.09482784817488486
+monya1_ga2m_screened_c0_05,monya1,dataset:monya1/s6e12-hpvte-own-v4-oof,CC0-1.0,-0.005196489222103899
+abulrob_abl_nofe,abulrob,dataset:abulrob/s6e12-artifacts,CC0-1.0,-0.04710342195850307
+dariushafshar_nn_tabm,dariushafshar,dataset:dariushafshar/s6e12-oof-super-bank,CC0-1.0,0.0001323711183918322
+dariushafshar_nn_mlp_plr,dariushafshar,dataset:dariushafshar/s6e12-oof-super-bank,CC0-1.0,-0.049083040122712536
+dariushafshar_flag_xgboost,dariushafshar,dataset:dariushafshar/s6e12-oof-super-bank,CC0-1.0,-0.0018673337890419337
+monya1_nn_token_resmlp,monya1,dataset:monya1/s6e12-hpvte-own-v4-oof,CC0-1.0,-0.10445578496233088
+dimitriostsiakoulias_m019_r1b_causal_rev,dimitriostsiakoulias,dataset:dimitriostsiakoulias/s6e12-attrition-oof-test-predictions,CC0-1.0,0.09789723934123504
+qiuqiuh_gam_ohe_poly2,qiuqiuh,dataset:qiuqiuh/s6e12-gentf-surprise-oof-audit-bank,CC0-1.0,0.03408506907338239
+dhananjayk2609_glm_value,dhananjayk2609,dataset:dhananjayk2609/s6e12-attrition-own-members,CC0-1.0,0.0972042305258593
+qiuqiuh_fm_351pairs_ple,qiuqiuh,dataset:qiuqiuh/s6e12-gentf-surprise-oof-audit-bank,CC0-1.0,0.02678785528736012
+megayak_nn_e3_lite,megayak,dataset:megayak/s6e12-own-member-predictions,CC0-1.0,-0.08494273426442167
+abulrob_cat_fe,abulrob,dataset:abulrob/s6e12-artifacts,CC0-1.0,-0.008766548561609907
+dimitriostsiakoulias_m021_r1b_causal_csv_order,dimitriostsiakoulias,dataset:dimitriostsiakoulias/s6e12-attrition-oof-test-predictions,CC0-1.0,0.07923603952237943
+abulrob_cat_a,abulrob,dataset:abulrob/s6e12-artifacts,CC0-1.0,0.07217794533219535
+qiuqiuh_lgb_dual_d3,qiuqiuh,dataset:qiuqiuh/s6e12-gentf-surprise-oof-audit-bank,CC0-1.0,-0.056869377058875945
+amanatar_lgb_v1,amanatar,dataset:amanatar/s6e12-5fold-canonical-oof-bank,apache-2.0,0.08068246153211468
+abulrob_abl_nofe_orig,abulrob,dataset:abulrob/s6e12-artifacts,CC0-1.0,0.12806283832486653
+sametsssx_gam_tok_c05,sametsssx,dataset:sametsssx/s6e12-oof-bank-glmboost-token-te,CC0-1.0,0.011968693257577217
+monya1_lgb_l3_bestglm_te20,monya1,dataset:monya1/s6e12-hpvte-own-v4-oof,CC0-1.0,-0.13639416831612383
+monya1_glm_staircase_c0_05,monya1,dataset:monya1/s6e12-hpvte-own-v4-oof,CC0-1.0,-0.08641695088285704
+monya1_glm_staircase_via_starter,monya1 (Alen Sheriyazdanov),notebook:monya1/s6e12-sparse-staircase-glm-shallow-gpu-stack,Apache 2.0 (Kaggle notebook default),-0.009796591928922332
+subodhdahal_lr_binned,subodhdahal,dataset:subodhdahal/s6e12-oof-18-models,Attribution 4.0 International (CC BY 4.0),0.0807332305122162
+areebbb_ga2m_k40,areebbb,dataset:areebbb/s6e12-screened-ga2m-token-realmlp-oof,CC0-1.0,0.023267930912042975
+superduperspacezebra_giraffe_hybgen1m_rev_csv,superduperspacezebra,dataset:superduperspacezebra/s6e12-giraffe-pure-oof-bank,CC0-1.0,0.04641469768067651
+megayak_nn_e2_reg,megayak,dataset:megayak/s6e12-own-member-predictions,CC0-1.0,0.025069751275827983
+megayak_nn_e2,megayak,dataset:megayak/s6e12-own-member-predictions,CC0-1.0,-0.0020467765083869295
+superduperspacezebra_our5_k13_a5f_ga2m_75,superduperspacezebra,dataset:superduperspacezebra/s6e12-hier-pvte-bpe-pmi-tabm-oof,CC0-1.0,0.01999342934014095
+sametsssx_rmlp_tok,sametsssx,dataset:sametsssx/s6e12-oof-bank-glmboost-token-te,CC0-1.0,-0.03779820844449222
+areebbb_gam_c0_3,areebbb,dataset:areebbb/s6e12-screened-ga2m-token-realmlp-oof,CC0-1.0,0.06280055962156197
+monya1_own_tabm_plr_dcnv2_k24,monya1,dataset:monya1/s6e12-hpvte-own-v4-oof,CC0-1.0,0.04606760243708863
+areebbb_gam_c0_1,areebbb,dataset:areebbb/s6e12-screened-ga2m-token-realmlp-oof,CC0-1.0,0.04209311219399106
+amanatar_xgb_v7,amanatar,dataset:amanatar/s6e12-5fold-canonical-oof-bank,apache-2.0,-0.7315384678462574
+amanatar_lgb_v7,amanatar,dataset:amanatar/s6e12-5fold-canonical-oof-bank,apache-2.0,-0.561093174592789
+amanatar_gentf_drv_sum,amanatar,dataset:amanatar/s6e12-5fold-canonical-oof-bank,apache-2.0,0.04481966948148632
+abulrob_lgbm_b,abulrob,dataset:abulrob/s6e12-artifacts,CC0-1.0,-0.03139429441592867
+amanatar_glm_v4,amanatar,dataset:amanatar/s6e12-5fold-canonical-oof-bank,apache-2.0,0.7690799357945248
+abulrob_lgbm_a,abulrob,dataset:abulrob/s6e12-artifacts,CC0-1.0,-0.08460386619622036
+dimitriostsiakoulias_m031_r1b_gru,dimitriostsiakoulias,dataset:dimitriostsiakoulias/s6e12-attrition-oof-test-predictions,CC0-1.0,0.04843646122082912
+masayakawamata_gpt2_small_five_fold_predictions,masayakawamata,dataset:masayakawamata/s6e12-gpt2-small-five-fold-predictions,CC0-1.0,0.07849030382891871
+areebbb_gam_c0_03,areebbb,dataset:areebbb/s6e12-screened-ga2m-token-realmlp-oof,CC0-1.0,-0.14564331573801031
+amanatar_ebm_v5,amanatar,dataset:amanatar/s6e12-5fold-canonical-oof-bank,apache-2.0,-0.1917573043516702
+amanatar_glm_v7,amanatar,dataset:amanatar/s6e12-5fold-canonical-oof-bank,apache-2.0,0.019549637023701556
+amanatar_xgb_d3_v8,amanatar,dataset:amanatar/s6e12-5fold-canonical-oof-bank,apache-2.0,-0.7034920428473621
+amanatar_lgb_3leaf_v8,amanatar,dataset:amanatar/s6e12-5fold-canonical-oof-bank,apache-2.0,0.019934750716677347
+abulrob_abl_fe_orig,abulrob,dataset:abulrob/s6e12-artifacts,CC0-1.0,-0.04770767740188509
+amanatar_glm1d_v8,amanatar,dataset:amanatar/s6e12-5fold-canonical-oof-bank,apache-2.0,0.06482688930720282
+amanatar_glm_ga2m_v8,amanatar,dataset:amanatar/s6e12-5fold-canonical-oof-bank,apache-2.0,0.628892461019095
+georgymamarin_token_tf_bestepoch,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,0.06752200383035108
+georgymamarin_token_tf,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,-0.06122711396180576
+superduperspacezebra_giraffe_adacausal10_drv_desc,superduperspacezebra,dataset:superduperspacezebra/s6e12-giraffe-pure-oof-bank,CC0-1.0,-0.016304600901113173
+superduperspacezebra_giraffe_adacausal10_rev_csv,superduperspacezebra,dataset:superduperspacezebra/s6e12-giraffe-pure-oof-bank,CC0-1.0,-0.05092386885543244
+amanatar_gentf_rev_sum,amanatar,dataset:amanatar/s6e12-5fold-canonical-oof-bank,apache-2.0,0.0035449822585111013
+areebbb_gam_c0_01,areebbb,dataset:areebbb/s6e12-screened-ga2m-token-realmlp-oof,CC0-1.0,-0.06333441186185068
+dariushafshar_glm_values,dariushafshar,dataset:dariushafshar/s6e12-oof-super-bank,CC0-1.0,-0.01263745271766333
+superduperspacezebra_giraffe_recgen_rev_csv,superduperspacezebra,dataset:superduperspacezebra/s6e12-giraffe-pure-oof-bank,CC0-1.0,0.032853099043180935
+dimitriostsiakoulias_m039_r1b_hybrid_gru_ema,dimitriostsiakoulias,dataset:dimitriostsiakoulias/s6e12-attrition-oof-test-predictions,CC0-1.0,0.0073938213508250835
+georgymamarin_glm_splines_pairs,georgymamarin,dataset:georgymamarin/s6e12-oof-test-predictions-16-models-one-split,apache-2.0,-0.037026881756655756
+dhananjayk2609_glm_spline,dhananjayk2609,dataset:dhananjayk2609/s6e12-attrition-own-members,CC0-1.0,-0.029897339769011655
+subodhdahal_gam,subodhdahal,dataset:subodhdahal/s6e12-oof-18-models,Attribution 4.0 International (CC BY 4.0),0.10716232115935721
+superduperspacezebra_giraffe_recgen_drv_desc,superduperspacezebra,dataset:superduperspacezebra/s6e12-giraffe-pure-oof-bank,CC0-1.0,-0.00470679531739564
+dariushafshar_nn_exact_emb,dariushafshar,dataset:dariushafshar/s6e12-oof-super-bank,CC0-1.0,-0.012766920981063518
+amanatar_lgb_v2,amanatar,dataset:amanatar/s6e12-5fold-canonical-oof-bank,apache-2.0,-0.02030223012508518
+abulrob_nn_plr_s2,abulrob,dataset:abulrob/s6e12-artifacts,CC0-1.0,0.06114301019630035
+monya1_realmlp_short8ep,monya1,dataset:monya1/s6e12-diverse-members-oof-bank,CC0-1.0,-0.21428016671430633
+abulrob_nn_plr,abulrob,dataset:abulrob/s6e12-artifacts,CC0-1.0,0.06628351277210233
+amanatar_mlp_v4,amanatar,dataset:amanatar/s6e12-5fold-canonical-oof-bank,apache-2.0,0.0949172518991305
+dimitriostsiakoulias_m034_r1b_lstm,dimitriostsiakoulias,dataset:dimitriostsiakoulias/s6e12-attrition-oof-test-predictions,CC0-1.0,0.022066127168683954
+dariushafshar_xgb_gpu_allcat,dariushafshar,dataset:dariushafshar/s6e12-oof-super-bank,CC0-1.0,-0.021643396183515858
+zhurunda_tab_resnet_mlp,zhurunda,dataset:zhurunda/s6e12-attrition-oof-bank,Attribution 4.0 International (CC BY 4.0),0.02292356278358693
+zhurunda_linear_ohe,zhurunda,dataset:zhurunda/s6e12-attrition-oof-bank,Attribution 4.0 International (CC BY 4.0),-0.017418097720365802
+areebbb_lr,areebbb,dataset:areebbb/s6e12-screened-ga2m-token-realmlp-oof,CC0-1.0,0.05201534722721512
+abulrob_nn_mlp,abulrob,dataset:abulrob/s6e12-artifacts,CC0-1.0,0.018903295130426417
+amanatar_tok_trans_v8,amanatar,dataset:amanatar/s6e12-5fold-canonical-oof-bank,apache-2.0,-0.01456425595514434
+superduperspacezebra_ex_mi_desc_wllr,superduperspacezebra,dataset:superduperspacezebra/s6e12-k40-k42-exact-gentf-cat-oof,CC0-1.0,0.034687183417208854
+areebbb_gam_c0_003,areebbb,dataset:areebbb/s6e12-screened-ga2m-token-realmlp-oof,CC0-1.0,-0.02787830581619706
+areebbb_hyp_gam_ident_a30,areebbb,dataset:areebbb/s6e12-screened-ga2m-token-realmlp-oof,CC0-1.0,-0.00767334573230843
+areebbb_hyp_gam_ident_a300,areebbb,dataset:areebbb/s6e12-screened-ga2m-token-realmlp-oof,CC0-1.0,-0.019696972500235152
+amanatar_tok_mlp_v8,amanatar,dataset:amanatar/s6e12-5fold-canonical-oof-bank,apache-2.0,-0.015478244676173689
+superduperspacezebra_fix_causal_hr_wllr,superduperspacezebra,dataset:superduperspacezebra/s6e12-k32-fixed-order-gentf-oof,CC0-1.0,-0.0040699144163278056
+superduperspacezebra_fix_dec_first_wllr,superduperspacezebra,dataset:superduperspacezebra/s6e12-k32-fixed-order-gentf-oof,CC0-1.0,-0.02839161786401661
+superduperspacezebra_ex_card_asc_wllr,superduperspacezebra,dataset:superduperspacezebra/s6e12-k40-k42-exact-gentf-cat-oof,CC0-1.0,-0.0029227340335556766
+superduperspacezebra_ex_mi_desc,superduperspacezebra,dataset:superduperspacezebra/s6e12-k40-k42-exact-gentf-cat-oof,CC0-1.0,-0.017775301417615925
+superduperspacezebra_fix_causal_hr,superduperspacezebra,dataset:superduperspacezebra/s6e12-k32-fixed-order-gentf-oof,CC0-1.0,-0.00684089227556332
+superduperspacezebra_fix_rev_csv,superduperspacezebra,dataset:superduperspacezebra/s6e12-k32-fixed-order-gentf-oof,CC0-1.0,-0.016638756588904558
+superduperspacezebra_fix_dec_first,superduperspacezebra,dataset:superduperspacezebra/s6e12-k32-fixed-order-gentf-oof,CC0-1.0,0.029079075875619257
+superduperspacezebra_ex_card_asc,superduperspacezebra,dataset:superduperspacezebra/s6e12-k40-k42-exact-gentf-cat-oof,CC0-1.0,0.004823376380206971
+superduperspacezebra_ex_hr_causal_wllr,superduperspacezebra,dataset:superduperspacezebra/s6e12-k40-k42-exact-gentf-cat-oof,CC0-1.0,0.004797520021053305
+ramprasadatluri_orig_lr_prior,ramprasadatluri,dataset:ramprasadatluri/s6e12-catboost-xgb-lgbm-oof-bank,CC0-1.0,0.018186738099446674
+megayak_nn_tok,megayak,dataset:megayak/s6e12-own-member-predictions,CC0-1.0,9.86294318880164e-05
+amanatar_glm_v6,amanatar,dataset:amanatar/s6e12-5fold-canonical-oof-bank,apache-2.0,0.06524202057308336
+superduperspacezebra_ex_mi_asc_wllr,superduperspacezebra,dataset:superduperspacezebra/s6e12-k40-k42-exact-gentf-cat-oof,CC0-1.0,-0.025770224521022827
+superduperspacezebra_ex_hr_causal,superduperspacezebra,dataset:superduperspacezebra/s6e12-k40-k42-exact-gentf-cat-oof,CC0-1.0,0.00845485119992476
+superduperspacezebra_ex_mi_asc,superduperspacezebra,dataset:superduperspacezebra/s6e12-k40-k42-exact-gentf-cat-oof,CC0-1.0,0.022125236654698517
+amanatar_glm_v5,amanatar,dataset:amanatar/s6e12-5fold-canonical-oof-bank,apache-2.0,0.005278870769822531

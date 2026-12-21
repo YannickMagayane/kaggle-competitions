@@ -11,13 +11,16 @@ The most useful features are `burnout_score`, `engagement_score` and `manager_su
 
 | Model | 5-fold AUC | Public score |
 |---|---|---|
-| **Blend of the four models below** | **0.83636** | **0.83762** |
+| **Stack of 393 public models** (other authors, see [Credits](#credits)) | **0.83789** | **0.83873** |
+| Blend of my four models below | 0.83636 | 0.83762 |
 | XGBoost, depth 5 | 0.83629 | not submitted |
 | XGBoost, depth 3 | 0.83619 | not submitted |
 | LightGBM | 0.83582 | 0.83723 |
 | LightGBM with target encoding | 0.83487 | not submitted |
 
-Early stopping uses the validation fold, so cross-validation scores may be slightly optimistic.
+The stack is a ridge logistic regression. Its penalty was chosen on one split (seed 7) and its score measured on another (seed 42).
+
+My four models use the validation fold for early stopping, so their cross-validation scores may be slightly optimistic.
 
 [LightGBM notebook on Kaggle](https://www.kaggle.com/code/yannickmagayane/s6e12-lightgbm-cv-0-8358)
 
@@ -55,6 +58,8 @@ For the full blend:
 3. When it finishes, run `kaggle kernels output <your-username>/s6e12-xgb-t4 -p out/xgb`.
 4. Run `.venv/bin/python src/submit.py lgbm fe_te xgb_d3 xgb_d5`.
 
+For the stack, replace the username in `kernel_stack/kernel-metadata.json` with yours, then run `kaggle kernels push -p kernel_stack`. It takes about 10 minutes on a CPU and writes `submission.csv`.
+
 The `orig` and `all` variants of `src/fe.py` also need the [original dataset](https://www.kaggle.com/datasets/uditjain13/employee-attrition-and-hr-analytics-2026) in `data/original/`.
 
 ## Files
@@ -66,3 +71,10 @@ The `orig` and `all` variants of `src/fe.py` also need the [original dataset](ht
 - `src/submit.py`: writes the submission file
 - `kernel_lgbm/`: documented LightGBM notebook
 - `kernel/`: XGBoost on a T4 GPU
+- `kernel_stack/`: stack of public models, with the author, source, license and weight of each one in `credits.csv`
+
+## Credits
+
+The best submission combines predictions made by other Kaggle participants. I wrote the stacking code, not those models.
+
+They come from the [S6E12 OOF Super-Bank](https://www.kaggle.com/datasets/dariushafshar/s6e12-oof-super-bank) by Dariush Afshar (CC BY 4.0). Authors listed in the bank: abulrob, alex chilton, amanatar, aphoristicartist, areebbb, asteriospanoras, dariushafshar, dhananjayk2609, dimitriostsiakoulias, Emanuel Lazaro, Georgy Mamarin, georgymamarin, godofthunder2407, goodpjw2008, jinusun, masayakawamata, megayak, Mohammed Majeed, monya1, monya1 (Alen Sheriyazdanov), next2060, noir1112, qiuqiuh, ramprasadatluri, sametsssx, subodhdahal, superduperspacezebra, Vladimir Demidov (yekenot), zhurunda.
