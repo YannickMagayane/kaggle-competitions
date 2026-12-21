@@ -9,3 +9,8 @@ Mes solutions aux compétitions [Kaggle](https://www.kaggle.com/yannickmagayane)
 | [Playground S6E12](playground-s6e12/) | Départ des employés | AUC ROC | 0.83582 | 0.83723 |
 
 Le score public ne porte que sur une partie des données de test. Le classement final peut changer.
+
+## Organisation
+
+Chaque compétition a son dossier, avec son README, son code (`src/`) et ses notebooks Kaggle (`kernel*/`).
+Les données ne sont pas incluses : le règlement interdit de les redistribuer.
