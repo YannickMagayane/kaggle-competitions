@@ -38,3 +38,30 @@ def add_original(X):
     model = lgb.LGBMClassifier(n_estimators=250, learning_rate=0.03, num_leaves=6, colsample_bytree=0.4,
                                min_child_samples=40, reg_lambda=10, n_jobs=6, random_state=SEED, verbose=-1).fit(Xo, yo)
     return X.assign(orig_pred=model.predict_proba(X)[:, 1].astype("float32"))
+
+
+def _codes(frame, cols):
+    return frame.groupby(list(cols), observed=True, sort=False).ngroup().to_numpy()
+
+
+def _encode(codes, y, size, prior, smooth):
+    n = np.bincount(codes, minlength=size)
+    s = np.bincount(codes, weights=y, minlength=size)
+    return ((s + prior * smooth) / (n + smooth)).astype("float32")
+
+
+def target_encode(full, tr, y_tr, smooth=20):
+    """Encode valeurs et paires de KEYS. `full` contient toutes les lignes, `tr` les positions d'entraînement.
+
+    Les lignes d'entraînement reçoivent un encodage calculé sans elles (cinq plis internes).
+    """
+    inner = list(StratifiedKFold(5, shuffle=True, random_state=SEED + 1).split(tr, y_tr))
+    prior, out = y_tr.mean(), {}
+    for cols in [(k,) for k in KEYS] + list(combinations(KEYS, 2)):
+        codes = _codes(full, cols)
+        size, ctr = codes.max() + 1, codes[tr]
+        col = _encode(ctr, y_tr, size, prior, smooth)[codes]
+        for a, b in inner:
+            col[tr[b]] = _encode(ctr[a], y_tr[a], size, prior, smooth)[ctr[b]]
+        out["te_" + "_x_".join(cols)] = col
+    return pd.DataFrame(out, index=full.index)
