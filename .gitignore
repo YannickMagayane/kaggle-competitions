@@ -1,0 +1,12 @@
+# Données : redistribution interdite par le règlement Kaggle
+data/
+out/
+.venv/
+__pycache__/
+
+# Secrets
+.env
+.env.*
+kaggle.json
+credentials.json
+access_token
