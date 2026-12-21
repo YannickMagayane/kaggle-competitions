@@ -87,6 +87,28 @@ code("""
 pd.Series(y).groupby(train["work_mode"]).agg(attrition_rate="mean", employees="size").sort_values("attrition_rate", ascending=False).round(3)
 """)
 md("""
+### Data quality, and a drift alarm that was false
+
+I scanned both files with [iragi](https://pypi.org/project/iragi/) 0.6.4, a data quality package that I wrote. This notebook runs without internet access, so I ran the scan on my computer:
+
+| | Train | Test |
+|---|---|---|
+| Quality score | 95.4 / 100 | 95.5 / 100 |
+| Missing values | 0 | 0 |
+| Duplicate rows | 0 | 0 |
+
+The scan also listed 17 drifted columns. That alarm was false: this version compares the *number* of outliers in each file, and train has 2.3 times more rows than test. The cell below checks the numeric columns with a Kolmogorov-Smirnov test, which does not depend on the row counts in that way.
+""")
+code("""
+from scipy.stats import ks_2samp
+
+frames = [pd.read_csv(comp / f"{name}.csv") for name in ("train", "test")]
+numeric = frames[1].drop(columns="id").select_dtypes("number").columns
+drift = pd.DataFrame([(c, *ks_2samp(frames[0][c], frames[1][c])) for c in numeric], columns=["column", "KS", "p_value"])
+print("largest KS:", round(drift["KS"].max(), 4), "| smallest p-value:", round(drift["p_value"].min(), 3))
+drift.sort_values("KS", ascending=False).head()
+""")
+md("""
 ## 2. Baseline: LightGBM
 
 Small trees (12 leaves) work best here because the signal is close to additive. Categories are passed natively. Five stratified folds with seed 42 are used for every model in this notebook, so all scores are comparable.
@@ -153,6 +175,8 @@ My first stack used all 393 models in the bank and scored 0.83789. Then I read [
 I removed both groups, 39 models in total. Each fold is also standardized separately, because it comes from a different model.
 
 The validation score of the clean stack is **not directly comparable** with 0.83789: the aim is an honest estimate, not a higher number.
+
+**Correction (December 21).** This version still contains three GIRAFFE models that I should have removed: `giraffe_clean_glm94` and `giraffe_pure_hierglm` were trained on 10 folds, and `giraffe_v4_pure_nested` is a blend that includes 10-fold models. I rebuilt the stack without them, with two newer GIRAFFE models and my own GPU models added. The validation score is the same at five decimals, 0.83776. I keep this notebook unchanged so that it still reproduces the submission in the table above. The corrected code is in the GitHub repository.
 """)
 code(f"""
 {excluded}

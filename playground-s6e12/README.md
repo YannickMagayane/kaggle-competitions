@@ -7,11 +7,14 @@
 699,689 training rows, 299,867 test rows, 27 features, no missing values, 17.8% attrition.
 The most useful features are `burnout_score`, `engagement_score` and `manager_support_score`.
 
+I scanned both files with [iragi](https://pypi.org/project/iragi/) 0.6.4, a data quality package that I wrote (`src/quality.py`): 95.4/100 for train, 95.5/100 for test, no missing values and no duplicate rows. It also listed 17 drifted columns, which was a false alarm: this version compares the number of outliers, not their share, and train has 2.3 times more rows. A Kolmogorov-Smirnov test on the 20 numeric columns finds no significant drift (largest statistic 0.0027, smallest p-value 0.10).
+
 ## Results
 
 | Model | 5-fold AUC | Public score |
 |---|---|---|
 | **Clean stack of 354 public models** (other authors, see [Credits](#credits)) | **0.83776** | **0.83881** |
+| Strict stack: 351 public models, 2 newer ones and my six GPU models | 0.83776 | 0.83881 |
 | Stack of all 393 public models | 0.83789 (likely optimistic) | 0.83873 |
 | Stack of my six GPU models (XGBoost, CatBoost, neural network, additive) | 0.83658 | not submitted |
 | Blend of my LightGBM and XGBoost models | 0.83636 | 0.83762 |
@@ -29,6 +32,8 @@ The stacks are ridge logistic regressions. The penalty was chosen on one split (
 ### Why the clean stack is better
 
 The first stack used every model in the public bank. [Checks published by jinusun](https://www.kaggle.com/code/jinusun/s6e12-generative-tf-oof-stack-lb-0-83880) show that two groups inflate the validation score: models trained on 10 folds instead of the shared five, and one bank whose predictions appear to carry label information (strong evidence, not proof). I removed these 39 models. The validation score went down from 0.83789 to 0.83776, but the public score went up from 0.83873 to 0.83881. A gap that small may be noise, so the main benefit is a more honest estimate.
+
+**Correction.** The clean stack still contained three GIRAFFE models that I should have removed: two trained on 10 folds, and one blend that includes 10-fold models. The strict stack drops them and adds two newer GIRAFFE models and my six GPU models. Validation is unchanged: 0.837760 against 0.837761.
 
 My own models use the validation fold for early stopping, so their cross-validation scores may be slightly optimistic.
 
@@ -91,11 +96,13 @@ The `orig` and `all` variants of `src/fe.py` also need the [original dataset](ht
 - `src/cv.py`: LightGBM and logistic regression cross-validation
 - `src/features.py`, `src/fe.py`: extra features and their evaluation
 - `src/blend.py`: compares model blends
+- `src/quality.py`: data quality report (needs `iragi==0.6.4`)
 - `src/submit.py`: writes the submission file
 - `kernel_lgbm/`: documented LightGBM notebook
 - `kernel/`: XGBoost on a T4 GPU
 - `kernel_nn/`: neural network and CatBoost on a T4 GPU
 - `kernel_stack_clean/`: best submission, with the author, source, license and weight of each model in `credits.csv`
+- `kernel_stack_strict/`: strict stack, with the source and license of each public model in `credits.csv`
 - `kernel_stack/`: first version of the stack, kept for comparison
 - `kernel_bag/`: averaged stacks, no gain
 - `kernel_glm/`: one effect per value and per pair of features, then shallow XGBoost
@@ -105,4 +112,6 @@ The `orig` and `all` variants of `src/fe.py` also need the [original dataset](ht
 
 The best submission combines predictions made by other Kaggle participants. I wrote the stacking code, not those models.
 
-They come from the [S6E12 OOF Super-Bank](https://www.kaggle.com/datasets/dariushafshar/s6e12-oof-super-bank) by Dariush Afshar (CC BY 4.0). Authors listed in the bank: abulrob, alex chilton, amanatar, aphoristicartist, areebbb, asteriospanoras, dariushafshar, dhananjayk2609, dimitriostsiakoulias, Emanuel Lazaro, Georgy Mamarin, georgymamarin, godofthunder2407, goodpjw2008, jinusun, masayakawamata, megayak, Mohammed Majeed, monya1, monya1 (Alen Sheriyazdanov), next2060, noir1112, qiuqiuh, ramprasadatluri, sametsssx, subodhdahal, superduperspacezebra, Vladimir Demidov (yekenot), zhurunda.
+The strict stack also uses two models from the [GIRAFFE bank](https://www.kaggle.com/datasets/superduperspacezebra/s6e12-giraffe-pure-oof-bank) by superduperspacezebra (CC0).
+
+The others come from the [S6E12 OOF Super-Bank](https://www.kaggle.com/datasets/dariushafshar/s6e12-oof-super-bank) by Dariush Afshar (CC BY 4.0). Authors listed in the bank: abulrob, alex chilton, amanatar, aphoristicartist, areebbb, asteriospanoras, dariushafshar, dhananjayk2609, dimitriostsiakoulias, Emanuel Lazaro, Georgy Mamarin, georgymamarin, godofthunder2407, goodpjw2008, jinusun, masayakawamata, megayak, Mohammed Majeed, monya1, monya1 (Alen Sheriyazdanov), next2060, noir1112, qiuqiuh, ramprasadatluri, sametsssx, subodhdahal, superduperspacezebra, Vladimir Demidov (yekenot), zhurunda.
