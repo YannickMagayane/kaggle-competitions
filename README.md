@@ -6,7 +6,7 @@ My solutions to [Kaggle](https://www.kaggle.com/yannickmagayane) competitions: r
 
 | Competition | Topic | Metric | Cross-validation | Public score |
 |---|---|---|---|---|
-| [Playground S6E12](playground-s6e12/) | Employee attrition | ROC AUC | 0.83789 | 0.83873 |
+| [Playground S6E12](playground-s6e12/) | Employee attrition | ROC AUC | 0.83776 | 0.83881 |
 
 The public score covers only part of the test data, so the final ranking may differ.
 

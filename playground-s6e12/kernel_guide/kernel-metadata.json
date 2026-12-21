@@ -1,0 +1,13 @@
+{
+  "id": "yannickmagayane/s6e12-from-lightgbm-to-a-clean-stack",
+  "title": "S6E12 | From LightGBM to a Clean Stack",
+  "code_file": "guide.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_internet": false,
+  "dataset_sources": ["dariushafshar/s6e12-oof-super-bank"],
+  "competition_sources": ["playground-series-s6e12"],
+  "kernel_sources": []
+}

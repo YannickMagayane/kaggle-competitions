@@ -11,16 +11,24 @@ The most useful features are `burnout_score`, `engagement_score` and `manager_su
 
 | Model | 5-fold AUC | Public score |
 |---|---|---|
-| **Stack of 393 public models** (other authors, see [Credits](#credits)) | **0.83789** | **0.83873** |
-| Blend of my four models below | 0.83636 | 0.83762 |
+| **Clean stack of 354 public models** (other authors, see [Credits](#credits)) | **0.83776** | **0.83881** |
+| Stack of all 393 public models | 0.83789 (likely optimistic) | 0.83873 |
+| Stack of my six models below | 0.83645 | not submitted |
+| Blend of my LightGBM and XGBoost models | 0.83636 | 0.83762 |
 | XGBoost, depth 5 | 0.83629 | not submitted |
 | XGBoost, depth 3 | 0.83619 | not submitted |
+| CatBoost | 0.83597 | not submitted |
 | LightGBM | 0.83582 | 0.83723 |
+| Neural network | 0.83516 | not submitted |
 | LightGBM with target encoding | 0.83487 | not submitted |
 
-The stack is a ridge logistic regression. Its penalty was chosen on one split (seed 7) and its score measured on another (seed 42).
+The stacks are ridge logistic regressions. The penalty was chosen on one split (seed 7) and the score measured on another (seed 42).
 
-My four models use the validation fold for early stopping, so their cross-validation scores may be slightly optimistic.
+### Why the clean stack is better
+
+The first stack used every model in the public bank. [Checks published by jinusun](https://www.kaggle.com/code/jinusun/s6e12-generative-tf-oof-stack-lb-0-83880) show that two groups inflate the validation score: models trained on 10 folds instead of the shared five, and one bank whose predictions appear to carry label information (strong evidence, not proof). I removed these 39 models. The validation score went down from 0.83789 to 0.83776, but the public score went up from 0.83873 to 0.83881. A gap that small may be noise, so the main benefit is a more honest estimate.
+
+My own models use the validation fold for early stopping, so their cross-validation scores may be slightly optimistic.
 
 [LightGBM notebook on Kaggle](https://www.kaggle.com/code/yannickmagayane/s6e12-lightgbm-cv-0-8358)
 
@@ -58,7 +66,7 @@ For the full blend:
 3. When it finishes, run `kaggle kernels output <your-username>/s6e12-xgb-t4 -p out/xgb`.
 4. Run `.venv/bin/python src/submit.py lgbm fe_te xgb_d3 xgb_d5`.
 
-For the stack, replace the username in `kernel_stack/kernel-metadata.json` with yours, then run `kaggle kernels push -p kernel_stack`. It takes about 10 minutes on a CPU and writes `submission.csv`.
+For the stack, replace the username in `kernel_stack_clean/kernel-metadata.json` with yours, then run `kaggle kernels push -p kernel_stack_clean`. It takes about 10 minutes on a CPU and writes `submission.csv`.
 
 The `orig` and `all` variants of `src/fe.py` also need the [original dataset](https://www.kaggle.com/datasets/uditjain13/employee-attrition-and-hr-analytics-2026) in `data/original/`.
 
@@ -71,7 +79,10 @@ The `orig` and `all` variants of `src/fe.py` also need the [original dataset](ht
 - `src/submit.py`: writes the submission file
 - `kernel_lgbm/`: documented LightGBM notebook
 - `kernel/`: XGBoost on a T4 GPU
-- `kernel_stack/`: stack of public models, with the author, source, license and weight of each one in `credits.csv`
+- `kernel_nn/`: neural network and CatBoost on a T4 GPU
+- `kernel_stack_clean/`: best submission, with the author, source, license and weight of each model in `credits.csv`
+- `kernel_stack/`: first version of the stack, kept for comparison
+- `kernel_guide/`: walkthrough notebook covering the whole project
 
 ## Credits
 
