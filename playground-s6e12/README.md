@@ -13,12 +13,14 @@ The most useful features are `burnout_score`, `engagement_score` and `manager_su
 |---|---|---|
 | **Clean stack of 354 public models** (other authors, see [Credits](#credits)) | **0.83776** | **0.83881** |
 | Stack of all 393 public models | 0.83789 (likely optimistic) | 0.83873 |
-| Stack of my six models below | 0.83645 | not submitted |
+| Stack of my six GPU models (XGBoost, CatBoost, neural network, additive) | 0.83658 | not submitted |
 | Blend of my LightGBM and XGBoost models | 0.83636 | 0.83762 |
+| Additive model + shallow XGBoost | 0.83632 | not submitted |
 | XGBoost, depth 5 | 0.83629 | not submitted |
 | XGBoost, depth 3 | 0.83619 | not submitted |
 | CatBoost | 0.83597 | not submitted |
 | LightGBM | 0.83582 | 0.83723 |
+| Additive model alone | 0.83577 | not submitted |
 | Neural network | 0.83516 | not submitted |
 | LightGBM with target encoding | 0.83487 | not submitted |
 
@@ -51,6 +53,7 @@ Combining the same predictions differently did not help (clean stack: 0.837761).
 | Clean stack plus my four GPU models | 0.837761 |
 | Average of 16 stacks, each on a random half of the models | 0.837741 |
 | That average plus the full stack | 0.837758 |
+| Clean stack plus the additive models, learned weights | 0.837754 |
 
 None of these was submitted.
 
@@ -95,6 +98,7 @@ The `orig` and `all` variants of `src/fe.py` also need the [original dataset](ht
 - `kernel_stack_clean/`: best submission, with the author, source, license and weight of each model in `credits.csv`
 - `kernel_stack/`: first version of the stack, kept for comparison
 - `kernel_bag/`: averaged stacks, no gain
+- `kernel_glm/`: one effect per value and per pair of features, then shallow XGBoost
 - `kernel_guide/`: walkthrough notebook covering the whole project
 
 ## Credits
