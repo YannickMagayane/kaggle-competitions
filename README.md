@@ -14,3 +14,7 @@ Le score public ne porte que sur une partie des données de test. Le classement 
 
 Chaque compétition a son dossier, avec son README, son code (`src/`) et ses notebooks Kaggle (`kernel*/`).
 Les données ne sont pas incluses : le règlement interdit de les redistribuer.
+
+## Contribuer
+
+Les idées et corrections sont bienvenues : voir [CONTRIBUTING.md](CONTRIBUTING.md).
