@@ -1,4 +1,4 @@
-"""Compare les mélanges de modèles sur les prédictions hors pli."""
+"""Compare model blends on out-of-fold predictions."""
 from itertools import combinations
 
 import numpy as np
@@ -8,7 +8,7 @@ from common import ROOT, load
 
 
 def load_preds():
-    """Retourne {nom: (hors pli, test)} pour chaque modèle dont les cinq plis sont terminés."""
+    """Return {name: (out-of-fold, test)} for every model whose five folds are done."""
     n = len(load()[1])
     preds = {}
     for name in ("lgbm", "fe_te"):

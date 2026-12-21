@@ -1,6 +1,6 @@
-"""Validation croisée à cinq plis. Usage : cv.py {lgbm|logit} PLI [PLI ...]
+"""Five-fold cross-validation. Usage: cv.py {lgbm|logit} FOLD [FOLD ...]
 
-Enregistre pour chaque pli les prédictions de validation et de test dans out/.
+Saves the validation and test predictions of each fold in out/.
 """
 import sys
 import time
@@ -50,4 +50,4 @@ for f in folds:
     model, info = {"lgbm": fit_lgbm, "logit": fit_logit}[name](X.iloc[tr], y.iloc[tr], X.iloc[va], y.iloc[va])
     pv = model.predict_proba(X.iloc[va])[:, 1]
     np.savez(ROOT / f"out/{name}_{f}.npz", va=va, pv=pv, pt=model.predict_proba(T)[:, 1])
-    print(f"{name} pli {f} | AUC {roc_auc_score(y.iloc[va], pv):.5f} | itérations {info} | {time.time() - start:.0f} s", flush=True)
+    print(f"{name} fold {f} | AUC {roc_auc_score(y.iloc[va], pv):.5f} | iterations {info} | {time.time() - start:.0f} s", flush=True)

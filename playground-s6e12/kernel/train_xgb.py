@@ -1,4 +1,4 @@
-"""XGBoost sur GPU, validation croisée à cinq plis (mêmes plis que src/cv.py)."""
+"""XGBoost on GPU with five-fold cross-validation (same folds as src/cv.py)."""
 import time
 from pathlib import Path
 
@@ -38,7 +38,7 @@ for name, params in CONFIGS.items():
         model.fit(X.iloc[tr], y.iloc[tr], eval_set=[(X.iloc[va], y.iloc[va])], verbose=False)
         oof[va] = model.predict_proba(X.iloc[va])[:, 1]
         pt += model.predict_proba(T)[:, 1] / 5
-        print(f"{name} pli {f} | AUC {roc_auc_score(y.iloc[va], oof[va]):.5f} | arbres {model.best_iteration} | {time.time() - start:.0f} s", flush=True)
-    print(f"{name} AUC hors pli {roc_auc_score(y, oof):.5f}", flush=True)
+        print(f"{name} fold {f} | AUC {roc_auc_score(y.iloc[va], oof[va]):.5f} | trees {model.best_iteration} | {time.time() - start:.0f} s", flush=True)
+    print(f"{name} out-of-fold AUC {roc_auc_score(y, oof):.5f}", flush=True)
     np.savez_compressed(f"{name}.npz", oof=oof.astype("float32"), pt=pt.astype("float32"), ids=ids)
-print("TERMINE", flush=True)
+print("DONE", flush=True)

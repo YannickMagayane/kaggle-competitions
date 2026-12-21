@@ -1,4 +1,4 @@
-"""Chargement partagé des données de la compétition playground-series-s6e12."""
+"""Shared data loading for the playground-series-s6e12 competition."""
 from pathlib import Path
 
 import pandas as pd
@@ -9,7 +9,7 @@ SEED = 42
 
 
 def load():
-    """Retourne (X, y, X_test, ids_test) avec des catégories communes à train et test."""
+    """Return (X, y, X_test, test_ids) with the same category levels in train and test."""
     train = pd.read_csv(ROOT / "data/train.csv")
     test = pd.read_csv(ROOT / "data/test.csv")
     y = (train.pop(TARGET) == "Yes").astype("int8")

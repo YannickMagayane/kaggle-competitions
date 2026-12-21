@@ -1,4 +1,4 @@
-"""Variables supplémentaires. Les encodages de cible n'utilisent que le pli d'entraînement."""
+"""Extra features. Target encodings only use the training fold."""
 from itertools import combinations
 
 import lightgbm as lgb
@@ -14,7 +14,7 @@ KEYS = ["burnout_score", "engagement_score", "manager_support_score", "work_life
 
 
 def add_ratios(X):
-    """Combinaisons calculées ligne par ligne, sans utiliser la cible."""
+    """Combinations of existing columns, computed without the target."""
     X = X.copy()
     X["net_strain"] = X.burnout_score - X.engagement_score
     X["support_sum"] = X.manager_support_score + X.engagement_score + X.work_life_balance_score
@@ -26,7 +26,7 @@ def add_ratios(X):
 
 
 def add_original(X):
-    """Prédiction d'un modèle entraîné sur le jeu de données public d'origine."""
+    """Prediction of a model trained on the public original dataset."""
     orig = pd.read_csv(ROOT / "data/original/employee_attrition_hr_2026.csv")
     yo = (orig[TARGET] == "Yes").astype(int)
     Xo = pd.DataFrame(index=orig.index)
@@ -51,9 +51,9 @@ def _encode(codes, y, size, prior, smooth):
 
 
 def target_encode(full, tr, y_tr, smooth=20):
-    """Encode valeurs et paires de KEYS. `full` contient toutes les lignes, `tr` les positions d'entraînement.
+    """Encode single values and pairs of KEYS. `full` holds every row, `tr` the training positions.
 
-    Les lignes d'entraînement reçoivent un encodage calculé sans elles (cinq plis internes).
+    Training rows get an encoding computed without them (five inner folds).
     """
     inner = list(StratifiedKFold(5, shuffle=True, random_state=SEED + 1).split(tr, y_tr))
     prior, out = y_tr.mean(), {}

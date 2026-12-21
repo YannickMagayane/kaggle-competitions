@@ -1,4 +1,4 @@
-"""LightGBM avec variables ajoutées. Usage : fe.py {orig|te|all} PLI [PLI ...]"""
+"""LightGBM with extra features. Usage: fe.py {orig|te|all} FOLD [FOLD ...]"""
 import sys
 import time
 
@@ -29,6 +29,6 @@ for f in folds:
               callbacks=[lgb.early_stopping(50, verbose=False)])
     pv = model.predict_proba(data.iloc[va])[:, 1]
     np.savez(ROOT / f"out/fe_{variant}_{f}.npz", va=va, pv=pv, pt=model.predict_proba(data.iloc[n:])[:, 1])
-    print(f"{variant} pli {f} | AUC {roc_auc_score(y[va], pv):.5f} | arbres {model.best_iteration_} | {time.time() - start:.0f} s", flush=True)
+    print(f"{variant} fold {f} | AUC {roc_auc_score(y[va], pv):.5f} | trees {model.best_iteration_} | {time.time() - start:.0f} s", flush=True)
     top = sorted(zip(model.booster_.feature_importance("gain"), data.columns), reverse=True)[:8]
-    print("  top :", ", ".join(c for _, c in top), flush=True)
+    print("  top:", ", ".join(c for _, c in top), flush=True)

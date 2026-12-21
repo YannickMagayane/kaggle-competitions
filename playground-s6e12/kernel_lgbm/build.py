@@ -1,21 +1,21 @@
-"""Génère le notebook LightGBM envoyé sur Kaggle."""
+"""Builds the LightGBM notebook published on Kaggle."""
 import json
 from pathlib import Path
 
 MD, CODE = "markdown", "code"
 cells = [
-    (MD, """# Playground S6E12 : départ des employés avec LightGBM
+    (MD, """# Playground S6E12: Employee Attrition with LightGBM
 
-| Mesure | AUC |
+| Measure | AUC |
 |---|---|
-| Validation croisée, 5 plis (hors pli) | **0.83582** |
-| Score public Kaggle | **0.83723** |
+| 5-fold cross-validation (out of fold) | **0.83582** |
+| Kaggle public score | **0.83723** |
 
-**Méthode :** LightGBM sur les 27 variables d'origine, catégories natives, moyenne de 5 modèles.
+**Method:** LightGBM on the 27 original features, native categories, average of 5 models.
 
-**Essayé sans gain (pli 0, référence 0.83595) :** ratios et prédiction issue du jeu d'origine (0.83532), encodage de cible par valeurs et paires (0.83476), régression logistique avec splines (0.83226).
+**Tried without gain (fold 0, baseline 0.83595):** ratios and a prediction from the original dataset (0.83532), target encoding of values and pairs (0.83476), logistic regression with splines (0.83226).
 
-Les scores ci-dessus viennent de l'exécution locale. Une autre version de LightGBM peut les faire varier légèrement."""),
+**Next step:** [From LightGBM to a Clean Stack](https://www.kaggle.com/code/yannickmagayane/s6e12-from-lightgbm-to-a-clean-stack). Code: [GitHub](https://github.com/YannickMagayane/kaggle-competitions)."""),
     (CODE, """import time
 from pathlib import Path
 
@@ -32,8 +32,8 @@ test = pd.read_csv(data / "test.csv")
 y = (train.pop("attrition") == "Yes").astype("int8")
 ids = test["id"]
 X, T = train.drop(columns="id"), test.drop(columns="id")
-print("LightGBM", lgb.__version__, "| train", X.shape, "| test", T.shape, "| taux de départ", round(y.mean(), 4))"""),
-    (MD, "## Préparation\n\nNumériques en `float32`, textes en catégories communes à train et test."),
+print("LightGBM", lgb.__version__, "| train", X.shape, "| test", T.shape, "| attrition rate", round(y.mean(), 4))"""),
+    (MD, "## Preparation\n\nNumbers as `float32`, text as categories shared by train and test."),
     (CODE, """for col in X.columns:
     if pd.api.types.is_numeric_dtype(X[col]) and X[col].dtype != bool:
         X[col], T[col] = X[col].astype("float32"), T[col].astype("float32")
@@ -41,7 +41,7 @@ print("LightGBM", lgb.__version__, "| train", X.shape, "| test", T.shape, "| tau
         a, b = X[col].astype(str), T[col].astype(str)
         cats = sorted(set(a) | set(b))
         X[col], T[col] = pd.Categorical(a, categories=cats), pd.Categorical(b, categories=cats)"""),
-    (MD, "## Entraînement\n\nCinq plis stratifiés, avec arrêt anticipé sur l'AUC de validation."),
+    (MD, "## Training\n\nFive stratified folds, with early stopping on the validation AUC."),
     (CODE, """oof, pt = np.zeros(len(y)), np.zeros(len(T))
 gain = np.zeros(X.shape[1])
 for f, (tr, va) in enumerate(StratifiedKFold(5, shuffle=True, random_state=SEED).split(X, y)):
@@ -54,11 +54,11 @@ for f, (tr, va) in enumerate(StratifiedKFold(5, shuffle=True, random_state=SEED)
     oof[va] = model.predict_proba(X.iloc[va])[:, 1]
     pt += model.predict_proba(T)[:, 1] / 5
     gain += model.booster_.feature_importance("gain") / 5
-    print(f"pli {f} | AUC {roc_auc_score(y.iloc[va], oof[va]):.5f} | arbres {model.best_iteration_} | {time.time() - start:.0f} s")
-print(f"AUC hors pli : {roc_auc_score(y, oof):.5f}")"""),
-    (MD, "## Variables les plus utiles\n\nPart du gain total de chaque variable."),
+    print(f"fold {f} | AUC {roc_auc_score(y.iloc[va], oof[va]):.5f} | trees {model.best_iteration_} | {time.time() - start:.0f} s")
+print(f"out-of-fold AUC: {roc_auc_score(y, oof):.5f}")"""),
+    (MD, "## Most useful features\n\nShare of the total gain for each feature."),
     (CODE, "(pd.Series(gain, X.columns) / gain.sum()).sort_values(ascending=False).head(12).round(3)"),
-    (MD, "## Fichier de soumission"),
+    (MD, "## Submission file"),
     (CODE, """sub = pd.DataFrame({"id": ids, "attrition": pt})
 assert sub["attrition"].between(0, 1).all() and sub["id"].is_unique
 sub.to_csv("submission.csv", index=False)
@@ -70,5 +70,5 @@ nb = {"nbformat": 4, "nbformat_minor": 5,
                  **({"outputs": [], "execution_count": None} if k == CODE else {})} for i, (k, s) in enumerate(cells)]}
 for k, s in cells:
     if k == CODE:
-        compile(s, "cellule", "exec")
+        compile(s, "cell", "exec")
 Path(__file__).with_name("lgbm.ipynb").write_text(json.dumps(nb, ensure_ascii=False, indent=1))
