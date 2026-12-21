@@ -1,0 +1,13 @@
+{
+  "id": "yannickmagayane/s6e12-nn-cat-t4",
+  "title": "s6e12-nn-cat-t4",
+  "code_file": "train_nn_cat.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": false,
+  "dataset_sources": [],
+  "competition_sources": ["playground-series-s6e12"],
+  "kernel_sources": []
+}
