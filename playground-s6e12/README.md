@@ -14,3 +14,14 @@ Les variables les plus utiles sont `burnout_score`, `engagement_score` et `manag
 | LightGBM | 0.83582 | 0.83723 |
 
 [Notebook LightGBM sur Kaggle](https://www.kaggle.com/code/yannickmagayane/s6e12-lightgbm-cv-0-8358)
+
+### Essais sans gain net
+
+Mesurés sur le premier pli seulement (référence LightGBM : 0.83595).
+
+| Essai | AUC |
+|---|---|
+| LightGBM plus lent | 0.83600 |
+| Ratios et prédiction du jeu d'origine | 0.83532 |
+| Encodage de cible, valeurs et paires | 0.83476 |
+| Régression logistique avec splines | 0.83226 |
