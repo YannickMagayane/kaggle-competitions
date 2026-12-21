@@ -44,3 +44,12 @@ mkdir -p out
 ```
 
 `src/fe.py` demande aussi, pour les variantes `orig` et `all`, le [jeu de données d'origine](https://www.kaggle.com/datasets/uditjain13/employee-attrition-and-hr-analytics-2026) dans `data/original/`.
+
+## Fichiers
+
+- `src/common.py` : chargement des données
+- `src/cv.py` : validation croisée LightGBM et régression logistique
+- `src/features.py`, `src/fe.py` : variables supplémentaires et leur évaluation
+- `src/submit.py` : fichier de soumission
+- `kernel_lgbm/` : notebook LightGBM commenté
+- `kernel/` : XGBoost sur GPU T4
