@@ -1,26 +1,26 @@
 # kaggle-competitions
 
-Mes solutions aux compétitions [Kaggle](https://www.kaggle.com/yannickmagayane) : code reproductible, scores mesurés et essais qui n'ont pas marché.
+My solutions to [Kaggle](https://www.kaggle.com/yannickmagayane) competitions: reproducible code, measured scores, and the experiments that did not work.
 
-## Résultats
+## Results
 
-| Compétition | Sujet | Métrique | Validation croisée | Score public |
+| Competition | Topic | Metric | Cross-validation | Public score |
 |---|---|---|---|---|
-| [Playground S6E12](playground-s6e12/) | Départ des employés | AUC ROC | 0.83582 | 0.83723 |
+| [Playground S6E12](playground-s6e12/) | Employee attrition | ROC AUC | 0.83636 | 0.83762 |
 
-Le score public ne porte que sur une partie des données de test. Le classement final peut changer.
+The public score covers only part of the test data, so the final ranking may differ.
 
-## Organisation
+## Layout
 
-Chaque compétition a son dossier, avec son README, son code (`src/`) et ses notebooks Kaggle (`kernel*/`).
-Les données ne sont pas incluses : le règlement interdit de les redistribuer.
+Each competition has its own folder with a README, source code (`src/`) and Kaggle notebooks (`kernel*/`).
+Data is not included: the competition rules do not allow redistributing it.
 
-## Contribuer
+## Contributing
 
-Les idées et corrections sont bienvenues : voir [CONTRIBUTING.md](CONTRIBUTING.md).
+Ideas and fixes are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Auteur et licence
+## Author and license
 
-**Yannick Magayane** : [GitHub](https://github.com/YannickMagayane), [Kaggle](https://www.kaggle.com/yannickmagayane)
+**Yannick Magayane**: [GitHub](https://github.com/YannickMagayane), [Kaggle](https://www.kaggle.com/yannickmagayane)
 
-Code sous licence [MIT](LICENSE). Les données restent soumises aux licences de chaque compétition.
+Code is released under the [MIT license](LICENSE). Data remains subject to each competition's own license.

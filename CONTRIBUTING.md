@@ -1,16 +1,16 @@
-# Contribuer
+# Contributing
 
-1. Ouvre une issue pour décrire ton idée ou le problème rencontré.
-2. Crée une branche, puis une pull request courte et ciblée.
-3. Indique le score **avant et après**, mesuré avec les mêmes plis.
+1. Open an issue describing your idea or the problem you found.
+2. Create a branch, then open a small, focused pull request.
+3. Report the score **before and after**, measured on the same folds.
 
-## Règles
+## Rules
 
-- N'ajoute jamais de données de compétition, de jeton Kaggle ni de fichier de secrets.
-- Calcule tout encodage qui utilise la cible à l'intérieur du pli d'entraînement.
-- Signale aussi les essais sans gain : ils évitent aux autres de les refaire.
-- Respecte le règlement de chaque compétition, notamment sur le partage de code.
+- Never add competition data, Kaggle tokens or secret files.
+- Compute any encoding that uses the target inside the training fold only.
+- Report experiments that did not help too: it saves others from repeating them.
+- Follow each competition's rules, especially on code sharing.
 
-## Messages de commit
+## Commit messages
 
-Indique la compétition, le modèle et les scores : `feat(s6e12): LightGBM, CV 0.83582, LB 0.83723`.
+Name the competition, the model and the scores: `feat(s6e12): LightGBM, CV 0.83582, LB 0.83723`.
