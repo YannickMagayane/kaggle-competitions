@@ -30,7 +30,7 @@ The first stack used every model in the public bank. [Checks published by jinusu
 
 My own models use the validation fold for early stopping, so their cross-validation scores may be slightly optimistic.
 
-[LightGBM notebook on Kaggle](https://www.kaggle.com/code/yannickmagayane/s6e12-lightgbm-cv-0-8358)
+Kaggle notebooks: [From LightGBM to a Clean Stack](https://www.kaggle.com/code/yannickmagayane/s6e12-from-lightgbm-to-a-clean-stack) (full walkthrough) and [LightGBM baseline](https://www.kaggle.com/code/yannickmagayane/s6e12-lightgbm-cv-0-8358).
 
 ### Other experiments
 
