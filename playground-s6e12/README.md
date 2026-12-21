@@ -1,34 +1,39 @@
-# Playground S6E12 : prédire le départ des employés
+# Playground S6E12: Predicting Employee Attrition
 
-[Page de la compétition](https://www.kaggle.com/competitions/playground-series-s6e12). Il faut prédire la probabilité de `attrition`, évaluée par l'AUC ROC.
+[Competition page](https://www.kaggle.com/competitions/playground-series-s6e12). The goal is to predict the probability of `attrition`, scored with ROC AUC.
 
-## Données
+## Data
 
-699 689 lignes d'entraînement, 299 867 de test, 27 variables, aucune valeur manquante, 17,8 % de départs.
-Les variables les plus utiles sont `burnout_score`, `engagement_score` et `manager_support_score`.
+699,689 training rows, 299,867 test rows, 27 features, no missing values, 17.8% attrition.
+The most useful features are `burnout_score`, `engagement_score` and `manager_support_score`.
 
-## Résultats
+## Results
 
-| Modèle | AUC, 5 plis | Score public |
+| Model | 5-fold AUC | Public score |
 |---|---|---|
+| **Blend of the four models below** | **0.83636** | **0.83762** |
+| XGBoost, depth 5 | 0.83629 | not submitted |
+| XGBoost, depth 3 | 0.83619 | not submitted |
 | LightGBM | 0.83582 | 0.83723 |
+| LightGBM with target encoding | 0.83487 | not submitted |
 
-[Notebook LightGBM sur Kaggle](https://www.kaggle.com/code/yannickmagayane/s6e12-lightgbm-cv-0-8358)
+Early stopping uses the validation fold, so cross-validation scores may be slightly optimistic.
 
-### Essais sans gain net
+[LightGBM notebook on Kaggle](https://www.kaggle.com/code/yannickmagayane/s6e12-lightgbm-cv-0-8358)
 
-Mesurés sur le premier pli seulement (référence LightGBM : 0.83595).
+### Other experiments
 
-| Essai | AUC |
+Measured on the first fold only (LightGBM baseline: 0.83595).
+
+| Experiment | AUC |
 |---|---|
-| LightGBM plus lent | 0.83600 |
-| Ratios et prédiction du jeu d'origine | 0.83532 |
-| Encodage de cible, valeurs et paires | 0.83476 |
-| Régression logistique avec splines | 0.83226 |
+| Slower LightGBM | 0.83600 |
+| Ratios and a prediction from the original dataset | 0.83532 |
+| Logistic regression with splines | 0.83226 |
 
-## Reproduire
+## Reproduce
 
-Prérequis : [uv](https://docs.astral.sh/uv/), la CLI Kaggle connectée et le règlement de la compétition accepté. À lancer depuis ce dossier.
+You need [uv](https://docs.astral.sh/uv/), an authenticated Kaggle CLI, and to have accepted the competition rules. Run everything from this folder.
 
 ```bash
 uv venv --python 3.12 .venv
@@ -39,17 +44,25 @@ unzip data/playground-series-s6e12.zip -d data
 mkdir -p out
 
 .venv/bin/python src/eda.py                 # exploration
-.venv/bin/python src/cv.py lgbm 0 1 2 3 4   # validation croisée
-.venv/bin/python src/submit.py              # crée out/submission.csv
+.venv/bin/python src/cv.py lgbm 0 1 2 3 4   # LightGBM cross-validation
+.venv/bin/python src/submit.py lgbm         # writes out/submission.csv
 ```
 
-`src/fe.py` demande aussi, pour les variantes `orig` et `all`, le [jeu de données d'origine](https://www.kaggle.com/datasets/uditjain13/employee-attrition-and-hr-analytics-2026) dans `data/original/`.
+For the full blend:
 
-## Fichiers
+1. Run `.venv/bin/python src/fe.py te 0 1 2 3 4`.
+2. In `kernel/kernel-metadata.json`, replace the username in `id` with yours, then run `kaggle kernels push -p kernel --accelerator NvidiaTeslaT4`.
+3. When it finishes, run `kaggle kernels output <your-username>/s6e12-xgb-t4 -p out/xgb`.
+4. Run `.venv/bin/python src/submit.py lgbm fe_te xgb_d3 xgb_d5`.
 
-- `src/common.py` : chargement des données
-- `src/cv.py` : validation croisée LightGBM et régression logistique
-- `src/features.py`, `src/fe.py` : variables supplémentaires et leur évaluation
-- `src/submit.py` : fichier de soumission
-- `kernel_lgbm/` : notebook LightGBM commenté
-- `kernel/` : XGBoost sur GPU T4
+The `orig` and `all` variants of `src/fe.py` also need the [original dataset](https://www.kaggle.com/datasets/uditjain13/employee-attrition-and-hr-analytics-2026) in `data/original/`.
+
+## Files
+
+- `src/common.py`: data loading
+- `src/cv.py`: LightGBM and logistic regression cross-validation
+- `src/features.py`, `src/fe.py`: extra features and their evaluation
+- `src/blend.py`: compares model blends
+- `src/submit.py`: writes the submission file
+- `kernel_lgbm/`: documented LightGBM notebook
+- `kernel/`: XGBoost on a T4 GPU
