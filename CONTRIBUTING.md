@@ -10,3 +10,7 @@
 - Calcule tout encodage qui utilise la cible à l'intérieur du pli d'entraînement.
 - Signale aussi les essais sans gain : ils évitent aux autres de les refaire.
 - Respecte le règlement de chaque compétition, notamment sur le partage de code.
+
+## Messages de commit
+
+Indique la compétition, le modèle et les scores : `feat(s6e12): LightGBM, CV 0.83582, LB 0.83723`.
