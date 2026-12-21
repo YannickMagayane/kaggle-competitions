@@ -1,1 +1,11 @@
 # kaggle-competitions
+
+Mes solutions aux compétitions [Kaggle](https://www.kaggle.com/yannickmagayane) : code reproductible, scores mesurés et essais qui n'ont pas marché.
+
+## Résultats
+
+| Compétition | Sujet | Métrique | Validation croisée | Score public |
+|---|---|---|---|---|
+| [Playground S6E12](playground-s6e12/) | Départ des employés | AUC ROC | 0.83582 | 0.83723 |
+
+Le score public ne porte que sur une partie des données de test. Le classement final peut changer.
