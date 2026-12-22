@@ -103,6 +103,7 @@ The `orig` and `all` variants of `src/fe.py` also need the [original dataset](ht
 - `kernel_nn/`: neural network and CatBoost on a T4 GPU
 - `kernel_stack_clean/`: best submission, with the author, source, license and weight of each model in `credits.csv`
 - `kernel_stack_strict/`: strict stack, with the source and license of each public model in `credits.csv`
+- `kernel_stack_plus/`: strict stack plus 11 public models released after the Super-Bank (next2060, yekenot, noir1112, lucifer19). They are kept only if they use the same folds, are not near-copies, improve the score on two splits and lose that gain when their rows are shuffled. Results pending
 - `kernel_stack/`: first version of the stack, kept for comparison
 - `kernel_bag/`: averaged stacks, no gain
 - `kernel_glm/`: one effect per value and per pair of features, then shallow XGBoost
