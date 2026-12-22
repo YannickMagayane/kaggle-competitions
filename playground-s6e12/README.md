@@ -92,6 +92,8 @@ The `orig` and `all` variants of `src/fe.py` also need the [original dataset](ht
 
 ## Files
 
+Each folder has its own `README.md` with its role, measured scores and how to run it.
+
 - `src/common.py`: data loading
 - `src/cv.py`: LightGBM and logistic regression cross-validation
 - `src/features.py`, `src/fe.py`: extra features and their evaluation
