@@ -1,0 +1,27 @@
+{
+  "id": "yannickmagayane/s6e12-stack-wide",
+  "title": "s6e12-stack-wide",
+  "code_file": "wide.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_internet": false,
+  "dataset_sources": [
+    "dariushafshar/s6e12-oof-super-bank",
+    "superduperspacezebra/s6e12-giraffe-pure-oof-bank",
+    "next2060/s6e12-oof-judge",
+    "noir1112/s6e12-attrition-oof-and-test-prediction-bank",
+    "lucifer19/golden-signal-s6e12-members",
+    "goodpjw2008/s6e12-attrition-series-artifacts",
+    "areebbb/s6e12-screened-ga2m-token-realmlp-oof"
+  ],
+  "competition_sources": [
+    "playground-series-s6e12"
+  ],
+  "kernel_sources": [
+    "yannickmagayane/s6e12-xgb-t4",
+    "yannickmagayane/s6e12-nn-cat-t4",
+    "yannickmagayane/s6e12-glm-boost-t4"
+  ]
+}
