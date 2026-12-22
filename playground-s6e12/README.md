@@ -63,7 +63,18 @@ Combining the same predictions differently did not help (clean stack: 0.837761).
 
 None of these was submitted.
 
-## Reproduce
+## Next steps
+
+The stack has reached its limit: recombining the same predictions changes the score by less than 1e-5 AUC. The remaining gains must come from models that are different from those already in the stack.
+
+| Step | Why | Expected effect |
+|---|---|---|
+| Choose the number of trees inside the training folds | My own models stop early on the validation fold, so their scores are slightly optimistic | Honest scores and safer stack weights, small or no gain |
+| Train more generative models (GenTF) with new column orders | They brought the only real gain on December 22 | The most likely source of new gain |
+| Encode feature pairs and train a deeper neural network on GPU | These views of the data are rare in the public banks | Possible gain if their predictions differ from the rest |
+| Check the best public notebook (public score 0.83955) | About 54 teams share this exact score | Reuse what passes the same checks: same five folds, no 10-fold models, no near-copies |
+| Pick two final submissions | The final ranking uses the private part of the test data | One honest stack chosen on cross-validation, one bolder version |
+
 
 You need [uv](https://docs.astral.sh/uv/), an authenticated Kaggle CLI, and to have accepted the competition rules. Run everything from this folder.
 
