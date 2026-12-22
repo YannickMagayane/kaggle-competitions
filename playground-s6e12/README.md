@@ -60,6 +60,7 @@ Combining the same predictions differently did not help (clean stack: 0.837761).
 | Average of 16 stacks, each on a random half of the models | 0.837741 |
 | That average plus the full stack | 0.837758 |
 | Clean stack plus the additive models, learned weights | 0.837754 |
+| Strict stack plus my three GenTF models (split 42; split 43: +0.000001, same as the shuffle control) | 0.837760 |
 
 None of these was submitted.
 
@@ -70,7 +71,7 @@ The stack has reached its limit: recombining the same predictions changes the sc
 | Step | Why | Expected effect |
 |---|---|---|
 | Choose the number of trees inside the training folds | My own models stop early on the validation fold, so their scores are slightly optimistic | Honest scores and safer stack weights, small or no gain |
-| Train more generative models (GenTF) with new column orders | They brought the only real gain on December 22 | The most likely source of new gain |
+| ~~Train more generative models (GenTF) with new column orders~~ | Done on December 22: three variants, OOF 0.8350 to 0.8359 | No gain in the stack (`kernel_stack_gentf/`): 0.991 to 0.995 correlated with models already there |
 | Encode feature pairs and train a deeper neural network on GPU | These views of the data are rare in the public banks | Possible gain if their predictions differ from the rest |
 | Check the best public notebook (public score 0.83955) | About 54 teams share this exact score | Reuse what passes the same checks: same five folds, no 10-fold models, no near-copies |
 | Pick two final submissions | The final ranking uses the private part of the test data | One honest stack chosen on cross-validation, one bolder version |
@@ -120,6 +121,8 @@ Each folder has its own `README.md` with its role, measured scores and how to ru
 - `kernel_stack_plus/`: strict stack plus 8 public models released after the Super-Bank (next2060, noir1112, lucifer19), kept after four checks. CV 0.837765, public score 0.83883
 - `kernel_stack/`: first version of the stack, kept for comparison
 - `kernel_bag/`: averaged stacks, no gain
+- `kernel_gentf/`: my generative transformer on a T4 GPU, three token orders, OOF 0.8350 to 0.8359
+- `kernel_stack_gentf/`: strict stack plus GenTF, with near-copy, two-split and shuffle checks; no gain, not submitted
 - `kernel_glm/`: one effect per value and per pair of features, then shallow XGBoost
 - `kernel_guide/`: walkthrough notebook covering the whole project
 
