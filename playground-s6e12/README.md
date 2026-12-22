@@ -13,7 +13,8 @@ I scanned both files with [iragi](https://pypi.org/project/iragi/) 0.6.4, a data
 
 | Model | 5-fold AUC | Public score |
 |---|---|---|
-| **Clean stack of 354 public models** (other authors, see [Credits](#credits)) | **0.83776** | **0.83881** |
+| **Strict stack plus 8 newer public models** | **0.837765** | **0.83883** |
+| Clean stack of 354 public models (other authors, see [Credits](#credits)) | 0.83776 | 0.83881 |
 | Strict stack: 351 public models, 2 newer ones and my six GPU models | 0.83776 | 0.83881 |
 | Stack of all 393 public models | 0.83789 (likely optimistic) | 0.83873 |
 | Stack of my six GPU models (XGBoost, CatBoost, neural network, additive) | 0.83658 | not submitted |
@@ -105,7 +106,7 @@ Each folder has its own `README.md` with its role, measured scores and how to ru
 - `kernel_nn/`: neural network and CatBoost on a T4 GPU
 - `kernel_stack_clean/`: best submission, with the author, source, license and weight of each model in `credits.csv`
 - `kernel_stack_strict/`: strict stack, with the source and license of each public model in `credits.csv`
-- `kernel_stack_plus/`: strict stack plus 11 public models released after the Super-Bank (next2060, yekenot, noir1112, lucifer19). They are kept only if they use the same folds, are not near-copies, improve the score on two splits and lose that gain when their rows are shuffled. Results pending
+- `kernel_stack_plus/`: strict stack plus 8 public models released after the Super-Bank (next2060, noir1112, lucifer19), kept after four checks. CV 0.837765, public score 0.83883
 - `kernel_stack/`: first version of the stack, kept for comparison
 - `kernel_bag/`: averaged stacks, no gain
 - `kernel_glm/`: one effect per value and per pair of features, then shallow XGBoost
