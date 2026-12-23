@@ -13,6 +13,8 @@ I scanned both files with [iragi](https://pypi.org/project/iragi/) 0.6.4, a data
 
 | Model | 5-fold AUC | Public score |
 |---|---|---|
+| Best public file (0.84170, tuned on the public leaderboard) + 20 % my stack, rank blend | not measurable | **0.84160** |
+| Same with 30 % my stack | not measurable | 0.84146 |
 | **Strict stack plus 8 newer public models** | **0.837765** | **0.83883** |
 | Clean stack of 354 public models (other authors, see [Credits](#credits)) | 0.83776 | 0.83881 |
 | Strict stack: 351 public models, 2 newer ones and my six GPU models | 0.83776 | 0.83881 |
@@ -123,6 +125,7 @@ Each folder has its own `README.md` with its role, measured scores and how to ru
 - `kernel_stack/`: first version of the stack, kept for comparison
 - `kernel_bag/`: averaged stacks, no gain
 - `kernel_gentf/`: my generative transformer on a T4 GPU, three token orders, OOF 0.8350 to 0.8359
+- `kernel_final_blend/`: bold final submission, best public file plus 20 % or 30 % of my stack (public 0.84160 and 0.84146)
 - `kernel_stack_wide/`: plus stack and 31 public CC0 models from goodpjw2008 and Areeb Ali, with the same checks; no gain, not submitted
 - `kernel_stack_gentf/`: strict stack plus GenTF, with near-copy, two-split and shuffle checks; no gain, not submitted
 - `kernel_glm/`: one effect per value and per pair of features, then shallow XGBoost
