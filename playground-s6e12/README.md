@@ -15,7 +15,8 @@ I scanned both files with [iragi](https://pypi.org/project/iragi/) 0.6.4, a data
 |---|---|---|
 | Best public file (0.84170, tuned on the public leaderboard) + 20 % my stack, rank blend | not measurable | **0.84160** |
 | Same with 30 % my stack | not measurable | 0.84146 |
-| **Strict stack plus 8 newer public models** | **0.837765** | **0.83883** |
+| **Plus stack with 9 newer generative models, two of them mine** | **0.837812** | **0.83890** |
+| Strict stack plus 8 newer public models | 0.837765 | 0.83883 |
 | Clean stack of 354 public models (other authors, see [Credits](#credits)) | 0.83776 | 0.83881 |
 | Strict stack: 351 public models, 2 newer ones and my six GPU models | 0.83776 | 0.83881 |
 | Stack of all 393 public models | 0.83789 (likely optimistic) | 0.83873 |
@@ -64,6 +65,9 @@ Combining the same predictions differently did not help (clean stack: 0.837761).
 | Clean stack plus the additive models, learned weights | 0.837754 |
 | Strict stack plus my three GenTF models (split 42; split 43: +0.000001, same as the shuffle control) | 0.837760 |
 | Plus stack and 23 more public models from goodpjw2008's 0.83956 notebook (split 42; plus alone: 0.837765) | 0.837761 |
+
+| Shallow trees on top of the final stack (final stack alone: 0.837812) | 0.837761 |
+| Small neural network on top of the final stack | 0.837812 |
 
 None of these was submitted.
 
@@ -119,7 +123,10 @@ Each folder has its own `README.md` with its role, measured scores and how to ru
 - `kernel_lgbm/`: documented LightGBM notebook
 - `kernel/`: XGBoost on a T4 GPU
 - `kernel_nn/`: neural network and CatBoost on a T4 GPU
-- `kernel_stack_clean/`: best submission, with the author, source, license and weight of each model in `credits.csv`
+- `kernel_stack_final/`: best honest submission, plus stack and 9 newer generative models. CV 0.837812, public score 0.83890
+- `kernel_gentf_semi/`: my semi-supervised generative transformer on a T4 GPU, OOF 0.83607 and 0.83549
+- `kernel_stack_residual/`: trees and a neural network on top of the final stack; no gain, not submitted
+- `kernel_stack_clean/`: earlier submission, with the author, source, license and weight of each model in `credits.csv`
 - `kernel_stack_strict/`: strict stack, with the source and license of each public model in `credits.csv`
 - `kernel_stack_plus/`: strict stack plus 8 public models released after the Super-Bank (next2060, noir1112, lucifer19), kept after four checks. CV 0.837765, public score 0.83883
 - `kernel_stack/`: first version of the stack, kept for comparison
@@ -132,6 +139,8 @@ Each folder has its own `README.md` with its role, measured scores and how to ru
 - `kernel_guide/`: walkthrough notebook covering the whole project
 
 ## Credits
+
+The final stack also uses the [fixed-order GPT-2](https://www.kaggle.com/datasets/vedant26s/s6e12-gpt2-fixed-order-oof) by vedant26s (CC BY 4.0) and six [GenTF models](https://www.kaggle.com/datasets/goodpjw2008/s6e12-attrition-series-artifacts) by goodpjw2008 (CC0).
 
 The best submission combines predictions made by other Kaggle participants. I wrote the stacking code, not those models.
 
