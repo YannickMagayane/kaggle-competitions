@@ -1,6 +1,6 @@
 # Plus stack with the newest models (best honest submission)
 
-Adds to the plus stack (`../kernel_stack_plus/`) the five-fold models published since, and my own GenTF-SS (`../kernel_gentf_semi/`). 10-fold models are left out. 56 columns were tested; 47 were near-copies of models already in the stack and were dropped. The 9 others were kept: my two GenTF-SS, six GenTF from goodpjw2008 (CC0) and the fixed-order GPT-2 from vedant26s (CC BY 4.0).
+Adds to the plus stack (`../kernel_stack_plus/`) the five-fold models published since, and my own GenTF-SS (`../kernel_gentf_semi/`). 10-fold models are left out. 57 columns were tested; 48 were near-copies of models already in the stack and were dropped. The 9 others were kept: my two GenTF-SS, six GenTF from goodpjw2008 (CC0) and the fixed-order GPT-2 from vedant26s (CC BY 4.0).
 
 ## Results (December 31)
 
