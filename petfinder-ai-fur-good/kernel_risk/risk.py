@@ -24,7 +24,7 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 CATEGORIES = ["Type", "Gender", "MaturitySize", "FurLength", "Vaccinated", "Dewormed", "Sterilized", "Health", "Color1"]
 NUMBERS = ["log_age", "baby", "log_fee", "free", "log_photos", "no_photo", "has_video", "Quantity", "mixed_breed",
            "named", "log_words", "n_colors"]
-MORE_CATEGORIES = ["State"]  # only for the trees: the app's linear model stays small
+MORE_CATEGORIES = ["State", "Breed2", "Color2", "Color3"]  # only for the trees: the app's linear model stays small
 FOLDS, SEED = 5, 42
 
 
