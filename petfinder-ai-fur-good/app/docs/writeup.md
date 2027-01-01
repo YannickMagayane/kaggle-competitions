@@ -21,7 +21,7 @@ Long Wait Club turns that wait into a reason to give. It estimates which pets ri
 
 | | Sponsors | Shelters and rescuers |
 |:---|:---|:---|
-| **See** | Pets ordered by risk, in plain words: "73 in 100 similar pets still wait after 100 days" | The risk of a pet, updated as they type |
+| **See** | Pets ordered by risk, in plain words: "71 in 100 similar pets still wait after 100 days" | The risk of a pet, updated as they type |
 | **Understand** | The main reasons, one need and its progress | What raises the risk, and what could help |
 | **Do** | Give once or monthly | Preview the card, then publish it |
 | **Account** | Not needed | Only to publish, which keeps fake listings out |
