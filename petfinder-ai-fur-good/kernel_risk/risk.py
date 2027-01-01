@@ -143,7 +143,20 @@ def measure(y, p):
 MODELS = {"linear": linear, "linear_text": linear_text, "trees": Trees, "speed_trees": SpeedTrees, "cat": Cat}
 
 
-def evaluate(frame, models=MODELS):
+def logit(p):
+    p = np.clip(p, 1e-4, 1 - 1e-4)
+    return np.log(p / (1 - p))
+
+
+def blend(risks, y, groups, seed=7):
+    """Logistic blend of the risks. Every row is scored by weights fitted on other rescuers, on another split."""
+    Z, out = np.stack([logit(p) for p in risks], 1), np.zeros(len(y))
+    for tr, va in StratifiedGroupKFold(FOLDS, shuffle=True, random_state=seed).split(Z, y, groups):
+        out[va] = LogisticRegression().fit(Z[tr], y[tr]).predict_proba(Z[va])[:, 1]
+    return out
+
+
+MODELS =
     """Out-of-fold risk of every model. Returns (target, {name: risk})."""
     X, y = features(frame), (frame["AdoptionSpeed"] == 4).to_numpy(int)
     speed = frame["AdoptionSpeed"].to_numpy(int)
@@ -156,6 +169,7 @@ def evaluate(frame, models=MODELS):
         for name, make in models.items():
             out[name][va] = make().fit(X.iloc[tr], (speed if make is SpeedTrees else y)[tr]).predict_proba(X.iloc[va])[:, 1]
     out["mean"] = np.mean([out[m] for m in models if m != "linear"], axis=0)
+    out["blend"] = blend([out[m] for m in models], y, frame["RescuerID"])
     return y, out
 
 

@@ -40,6 +40,12 @@ def test_the_model_beats_the_baselines(listings):
     assert min(r.measure(y, risks[m])["auc"] for m in ("linear", "trees", "speed_trees")) > 0.6 > r.measure(y, risks["constant"])["auc"]
 
 
+def test_the_blend_never_learns_from_the_row_it_scores(listings):
+    y = (listings["AdoptionSpeed"] == 4).to_numpy(int)
+    noise = [np.random.default_rng(i).random(len(y)) for i in range(5)]
+    assert abs(r.measure(y, r.blend(noise, y, listings["RescuerID"]))["auc"] - 0.5) < 0.06
+
+
 def test_the_exported_model_gives_the_same_risk(listings):
     X, y = r.features(listings), (listings["AdoptionSpeed"] == 4).to_numpy(int)
     expected = r.linear().fit(X, y).predict_proba(X)[:, 1]
