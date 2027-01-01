@@ -30,10 +30,9 @@ FOLDS, SEED = 5, 42
 ROUNDS = {"trees": 300, "speed_trees": 250, "cat": 900}  # fixed in advance, no early stopping
 
 
-def load():
+def data_folder():
     root = Path("/kaggle/input")
-    path = next(p for d in ("*", "*/*") for p in root.glob(f"{d}/petfinder-adoption-prediction/train/train.csv"))
-    return pd.read_csv(path)
+    return next(p for d in ("*", "*/*") for p in root.glob(f"{d}/petfinder-adoption-prediction"))
 
 
 def writing(text):
@@ -317,9 +316,20 @@ def score_exported(model, X):
     return 1 / (1 + np.exp(-z))
 
 
+def describe(frame, images):
+    """Photo and text vectors of every listing."""
+    paths, owners = photo_files(images, frame["PetID"])
+    print(f"{len(paths)} photos for {len(np.unique(owners))} of {len(frame)} listings", flush=True)
+    vectors = photo_vectors(paths, owners, len(frame))
+    vectors["text"] = text_vectors((frame["Name"].fillna("") + ". " + frame["Description"].fillna("")).tolist())
+    return vectors
+
+
 def main():
-    frame = load()
-    y, risks = evaluate(frame)
+    folder = data_folder()
+    frame = pd.read_csv(folder / "train/train.csv")
+    vectors = describe(frame, folder / "train_images")
+    y, risks = evaluate(frame, vectors=vectors)
     table = pd.DataFrame({m: measure(y, p) for m, p in risks.items()}).T
     print(f"{len(y)} listings, {y.mean():.3f} still waiting after 100 days")
     print(table.round(4).to_string())
