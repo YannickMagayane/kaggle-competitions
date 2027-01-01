@@ -1,0 +1,60 @@
+# Long Wait Club
+
+Sponsor the shelter pets that risk waiting the longest for a home. Entry for the [PetFinder.my: AI Fur Good](https://www.kaggle.com/competitions/petfinder-ai-fur-good) hackathon. [Live demo](https://longwait.rehoboth-services.org), [video](https://youtu.be/_e4p2OvERbw).
+
+![Pets ordered by risk](docs/media/1-pets.png)
+
+- **Home:** pets ordered by their risk of waiting more than 100 days, with the reasons and a simulated sponsorship.
+- **For shelters:** describe a pet and see its risk, what raises it and what could help. The estimate runs in the browser.
+
+## Documentation
+
+- [Architecture](docs/architecture.md): folders, choices, and the way from the notebook to the site.
+- [API](docs/api.md): addresses, fields and errors.
+
+## Run it
+
+Needs [uv](https://docs.astral.sh/uv/) and Node 22 or later.
+
+```bash
+DEMO_SHELTER_PASSWORD=choose-one ./run.sh   # then open http://127.0.0.1:5173
+```
+
+The password is set the first time only, for the account `demo-shelter`.
+
+## Run it with Docker
+
+```bash
+DEMO_SHELTER_PASSWORD=choose-one docker compose up --build -d   # then open http://127.0.0.1:8080
+docker compose down                                             # stop; the data stays in the volume
+```
+
+One container serves the API and the interface. To put it online, run it behind an HTTPS proxy that sets `X-Forwarded-Proto`, without `DJANGO_HTTPS: "0"`, with `DJANGO_ALLOWED_HOSTS` set to the domain.
+
+## Connection to the Kaggle notebook
+
+[The notebook](https://www.kaggle.com/code/yannickmagayane/petfinder-adoption-risk) trains the models and exports `model.json` and `metrics.json`. Every night, the live site takes its latest version, if the tests pass. To do the same here:
+
+```bash
+python shared/sync_model.py
+```
+
+The app uses 200 small trees on the answers of its form (AUC 0.753), which run in the browser for free. The full blend (AUC 0.801) needs photos and a GPU: it is not in the app yet.
+`backend/pets/risk.py` and `frontend/src/risk.ts` hold the same computation, and `shared/risk_cases.json` checks that they agree. Saved risks are computed again at each start.
+
+`shared/facts.json` holds totals computed by the notebook on the 14,993 past listings. The listings themselves are never in the app or in this repository: the competition rules forbid sharing them.
+
+## Tests
+
+```bash
+cd backend && DJANGO_DEBUG=1 python manage.py test
+cd frontend && npm test && npm run build
+```
+
+## Safeguards
+
+The server computes the risk itself. Payments are simulated, limited in amount and rate, and a retry never counts twice. No card or e-mail is stored. All pets and the shelter are made up.
+
+## To do
+
+News for sponsors, next pet after an adoption, nightly ranking with the full blend.

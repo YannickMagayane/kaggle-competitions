@@ -1,0 +1,80 @@
+{
+ "listings": 14993,
+ "share": 0.2799306342960048,
+ "photos": [
+  {
+   "label": "None",
+   "share": 0.624633431085044,
+   "listings": 341
+  },
+  {
+   "label": "1",
+   "share": 0.3284552845528455,
+   "listings": 3075
+  },
+  {
+   "label": "2 to 3",
+   "share": 0.29290117319546627,
+   "listings": 5029
+  },
+  {
+   "label": "4 to 5",
+   "share": 0.2569513406156902,
+   "listings": 4028
+  },
+  {
+   "label": "6 or more",
+   "share": 0.18492063492063493,
+   "listings": 2520
+  }
+ ],
+ "words": [
+  {
+   "label": "Up to 10",
+   "share": 0.32123510292524377,
+   "listings": 1846
+  },
+  {
+   "label": "11 to 30",
+   "share": 0.2919889502762431,
+   "listings": 3620
+  },
+  {
+   "label": "31 to 60",
+   "share": 0.278729213204269,
+   "listings": 4029
+  },
+  {
+   "label": "61 to 120",
+   "share": 0.266777592900721,
+   "listings": 3606
+  },
+  {
+   "label": "More than 120",
+   "share": 0.2441860465116279,
+   "listings": 1892
+  }
+ ],
+ "age": [
+  {
+   "label": "Up to 3 months",
+   "share": 0.1846076458752515,
+   "listings": 7952
+  },
+  {
+   "label": "4 to 12 months",
+   "share": 0.3808405729044377,
+   "listings": 4259
+  },
+  {
+   "label": "1 to 3 years",
+   "share": 0.4281798245614035,
+   "listings": 1824
+  },
+  {
+   "label": "Over 3 years",
+   "share": 0.34029227557411273,
+   "listings": 958
+  }
+ ]
+}

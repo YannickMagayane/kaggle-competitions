@@ -1,0 +1,33 @@
+{
+ "1": {
+  "307": "Mixed breed",
+  "20": "Beagle",
+  "69": "Cocker Spaniel",
+  "78": "Doberman Pinscher",
+  "103": "German Shepherd",
+  "109": "Golden Retriever",
+  "128": "Jack Russell Terrier",
+  "141": "Labrador Retriever",
+  "152": "Miniature Pinscher",
+  "179": "Poodle",
+  "189": "Rottweiler",
+  "195": "Schnauzer",
+  "205": "Shih Tzu",
+  "213": "Spitz",
+  "218": "Terrier"
+ },
+ "2": {
+  "266": "Domestic Short Hair",
+  "265": "Domestic Medium Hair",
+  "264": "Domestic Long Hair",
+  "243": "American Shorthair",
+  "247": "Bengal",
+  "254": "Calico",
+  "283": "Oriental Short Hair",
+  "285": "Persian",
+  "292": "Siamese",
+  "299": "Tabby",
+  "303": "Tortoiseshell",
+  "306": "Tuxedo"
+ }
+}

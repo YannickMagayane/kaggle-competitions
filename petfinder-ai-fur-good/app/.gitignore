@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.sqlite3
+node_modules/
+dist/
+.ruff_cache/
+backend/demo_password.txt
+site_access.txt

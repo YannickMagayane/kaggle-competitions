@@ -27,7 +27,9 @@ jobs:
       - name: Syntax errors and undefined names, whole repository
         run: ruff check --select E9,F63,F7,F82 .
       - name: Stricter rules for the new projects
-        run: ruff check --select E,F,B,I --ignore E402 --line-length 140 playground-predict-rental-price petfinder-ai-fur-good
+        run: ruff check --select E,F,B,I --ignore E402 --line-length 140 --extend-exclude petfinder-ai-fur-good/app playground-predict-rental-price petfinder-ai-fur-good
+      - name: The app, with its own rules
+        run: cd petfinder-ai-fur-good/app && ruff check .
 
   test:
     runs-on: ubuntu-latest
@@ -49,3 +51,19 @@ jobs:
         run: pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
       - run: python -m pytest -q tests
         working-directory: ${{ matrix.project }}
+
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults: { run: { working-directory: petfinder-ai-fur-good/app } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: pip install --quiet -r backend/requirements.txt
+      - run: cd backend && DJANGO_DEBUG=1 python manage.py test
+      - run: cd frontend && npm ci && npm test && npm run build
+      - name: The container starts and answers
+        run: DEMO_SHELTER_PASSWORD=$(openssl rand -hex 12) docker compose up --build --detach --wait --wait-timeout 90

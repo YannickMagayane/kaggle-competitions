@@ -21,9 +21,9 @@ The model is meant to be small enough to run in the browser, so each prediction 
 | Part | State |
 |---|---|
 | Waiting-risk model (`kernel_risk/`) | second version done, AUC 0.801 |
-| Web app with simulated payments (Django, React, Docker) | first version online, code published with the submission |
+| Web app with simulated payments (Django, React, Docker) | [online](https://longwait.rehoboth-services.org), code in [`app/`](app/) |
 | Nightly link from the notebook to the app | done |
-| Video and writeup | to do |
+| Video and writeup | [video](https://youtu.be/_e4p2OvERbw), [writeup](app/docs/writeup.md) |
 
 ## The model
 

@@ -1,0 +1,87 @@
+"""Connects the app to the public Kaggle notebook: takes the model, the scores and the data totals of its latest run.
+
+Usage: python shared/sync_model.py   (no Kaggle account needed)
+Nothing is replaced unless the new files hold every input that the app computes.
+"""
+import json
+import math
+import subprocess
+import sys
+import urllib.request
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+OWNER, SLUG = "yannickmagayane", "petfinder-adoption-risk"
+sys.path.insert(0, str(HERE.parent / "backend"))
+
+
+def fetch(url):
+    if not url.startswith("https://"):
+        sys.exit("Refused: not an HTTPS address.")
+    with urllib.request.urlopen(url, timeout=60) as answer:
+        return json.loads(answer.read(5_000_000))
+
+
+def notebook_files():
+    """The notebook's files, or None while it is running."""
+    listing = fetch(f"https://www.kaggle.com/api/v1/kernels/output?userName={OWNER}&kernelSlug={SLUG}")
+    urls = {f["fileName"]: f["url"] for f in listing.get("files", [])}
+    if not {"model.json", "metrics.json"} <= set(urls):
+        return None
+    return {name: fetch(urls[name]) for name in ("model.json", "metrics.json", "facts.json") if name in urls}
+
+
+def check(model):
+    """Refuses a model that the app could not compute."""
+    from pets.risk import BREEDS, inputs
+    known = set(inputs(json.loads((HERE / "risk_cases.json").read_text())[0]["pet"]))
+    if set(model["inputs"]) != known or set(model["breeds"]) != {b for names in BREEDS.values() for b in names}:
+        sys.exit("The notebook's model uses other inputs than the app: update pets/risk.py, risk.ts and breeds.json first.")
+
+    def valid(node, depth=0):
+        if not isinstance(node, list):
+            return isinstance(node, (int, float)) and math.isfinite(node)
+        if len(node) != 5 or depth > 20:
+            return False
+        name, limit, left, right, mean = node
+        limits = limit if isinstance(limit, list) else [limit]
+        return name in known and all(math.isfinite(v) for v in (*limits, mean)) and valid(left, depth + 1) and valid(right, depth + 1)
+
+    if not model["trees"] or not all(valid(t) for t in model["trees"]):
+        sys.exit("The notebook's model is invalid.")
+
+
+def check_facts(facts):
+    shares = [facts["share"], *(g["share"] for k in ("photos", "words", "age") for g in facts[k])]
+    if not all(0 <= s <= 1 for s in shares):
+        sys.exit("The notebook's totals are invalid.")
+
+
+def write(name, content):
+    (HERE / name).write_text(json.dumps(content, indent=1) + "\n")
+
+
+def main():
+    files = notebook_files()
+    if files is None:
+        print("The notebook is still running: the app keeps its current model.")
+        return
+    model, metrics = files["model.json"], files["metrics.json"]
+    if "trees" not in model:
+        print("The latest finished run is older than the app's model: the app keeps its current one.")
+        return
+    check(model)
+    app, blend = metrics["models"]["app"], metrics["models"][metrics["best"]]
+    if "facts.json" in files:
+        check_facts(files["facts.json"])
+        write("facts.json", files["facts.json"])
+    (HERE / "risk_model.json").write_text(json.dumps(model, separators=(",", ":")) + "\n")
+    write("scores.json", {
+        "notebook": f"https://www.kaggle.com/code/{OWNER}/{SLUG}", "app_auc": app["auc"], "app_top": app["precision_top_10pct"],
+        "best_auc": blend["auc"], "best_top": blend["precision_top_10pct"]})
+    subprocess.run([sys.executable, str(HERE / "make_cases.py")], check=True)
+    print(f"Model updated from {OWNER}/{SLUG}: AUC {app['auc']:.3f} in the app, {blend['auc']:.3f} for the full blend.")
+
+
+if __name__ == "__main__":
+    main()

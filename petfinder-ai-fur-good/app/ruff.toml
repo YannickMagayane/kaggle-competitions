@@ -1,0 +1,4 @@
+line-length = 160
+exclude = ["**/migrations"]
+[lint]
+select = ["E", "F", "B", "I"]

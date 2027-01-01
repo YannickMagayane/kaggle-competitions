@@ -1,0 +1,16 @@
+# Only what the image needs. Everything else stays out, local settings and passwords included.
+*
+!backend/config
+!backend/pets
+!backend/*.py
+!backend/start.sh
+!backend/requirements.txt
+!shared
+!frontend/src
+!frontend/public
+!frontend/index.html
+!frontend/package.json
+!frontend/package-lock.json
+!frontend/tsconfig.json
+!frontend/vite.config.ts
+**/__pycache__

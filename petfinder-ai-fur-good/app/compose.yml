@@ -1,0 +1,15 @@
+services:
+  app:
+    build: .
+    ports: ["127.0.0.1:8080:8000"]
+    environment:
+      DJANGO_HTTPS: "0" # this file is for your own computer; remove the line behind an HTTPS proxy
+      DEMO_SHELTER_PASSWORD: ${DEMO_SHELTER_PASSWORD:-}
+    volumes: ["data:/data"]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+volumes:
+  data:
