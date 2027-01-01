@@ -53,8 +53,8 @@ def test_mean_per_pet_ignores_length_and_handles_missing_photos():
 
 
 def test_the_model_beats_the_baselines(listings):
-    y, risks = r.evaluate(listings, {m: r.MODELS[m] for m in ("linear", "trees", "speed_trees")})
-    assert min(r.measure(y, risks[m])["auc"] for m in ("linear", "trees", "speed_trees")) > 0.6 > r.measure(y, risks["constant"])["auc"]
+    y, risks = r.evaluate(listings, {m: r.MODELS[m] for m in ("linear", "trees", "speed_trees", "app")})
+    assert min(r.measure(y, risks[m])["auc"] for m in ("linear", "trees", "speed_trees", "app")) > 0.6 > r.measure(y, risks["constant"])["auc"]
 
 
 def test_the_blend_never_learns_from_the_row_it_scores(listings):
@@ -88,8 +88,19 @@ def test_useful_vectors_improve_the_risk(listings):
 
 def test_the_exported_model_gives_the_same_risk(listings):
     X, y = r.features(listings), (listings["AdoptionSpeed"] == 4).to_numpy(int)
-    expected = r.linear().fit(X, y).predict_proba(X)[:, 1]
-    np.testing.assert_allclose(r.score_exported(r.export(listings), X), expected, atol=1e-6)
+    expected = r.AppTrees().fit(X, y).predict_proba(X)[:, 1]
+    np.testing.assert_allclose(r.score_exported(r.export(listings), X), expected, atol=1e-3)
+
+
+def test_a_more_complete_listing_never_looks_worse(listings):
+    X, model = r.features(listings), r.export(listings)
+    before = r.score_exported(model, X)
+    for column in r.NEVER_RAISE:
+        assert (r.score_exported(model, X.assign(**{column: X[column] + 1})) <= before + 1e-9).all()
+
+
+def test_rare_breeds_count_as_other(listings):
+    assert r.features(listings.assign(Breed1=1))["breed"].eq(0).all()
 
 
 def test_facts_hold_totals_only(listings):

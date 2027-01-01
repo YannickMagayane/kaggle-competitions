@@ -34,15 +34,16 @@ The model is meant to be small enough to run in the browser, so each prediction 
 - version 2 adds the region, the second breed, how the description is written, and vectors from pretrained networks: DINOv2 and CLIP for the first four photos, multilingual E5 for the texts;
 - LightGBM, CatBoost and linear models are blended, with weights fitted on other rescuers, and the gain is given with a 95 % interval;
 - it reports the ranking quality, the calibration and the error of each group (dogs, cats, age, no photo);
-- the linear version is exported as JSON for the app, and a test checks that both give the same risk.
+- the app gets its own model, 200 small trees on the answers of its form, exported as JSON; a test checks that both give the same risk, and that a more complete listing never looks worse.
 
 28 % of the 14,993 listings were still waiting after 100 days. Scores on rescuers that the model has never seen:
 
 | Model | AUC | Really waiting, among the 10 % judged most at risk |
 |---|---|---|
 | Rule on age only | 0.618 | 38 % |
-| Linear, small enough for the browser | 0.717 | 58 % |
+| Linear | 0.717 | 58 % |
 | Linear with the words of the description | 0.728 | 62 % |
+| **Small trees, used in the app** | **0.750** | **64 %** |
 | LightGBM, without photos | 0.758 | 67 % |
 | Photo and text vectors only | 0.767 | 66 % |
 | LightGBM with photo and text vectors | 0.789 | 70 % |
@@ -51,7 +52,8 @@ The model is meant to be small enough to run in the browser, so each prediction 
 - The blend gains 0.043 over LightGBM without photos (95 % interval: 0.034 to 0.050).
 - The predicted risks are close to the real rates: 74 % predicted and 73 % real in the highest tenth, 3 % and 2 % in the lowest.
 - The weakest group is pets without a photo: 341 listings, AUC 0.685.
-- The first version, without photos, scored 0.758.
+- Most of the gain of the app's model over the linear one comes from one more question in the form: the breed.
+- Tried and left out: support vector and neural networks on the same vectors. They add 0.001 or less to the blend.
 
 The notebook also exports totals, without any listing (`facts.json`). Share of pets still waiting after 100 days:
 
@@ -61,7 +63,7 @@ The notebook also exports totals, without any listing (`facts.json`). Share of p
 
 These totals show what goes together, not what causes it.
 
-`kernel_risk/metrics.json` holds every score, and `kernel_risk/model.json` the linear model for the app. The blend needs a GPU, so the app uses the linear model for now, which answers instantly in the browser.
+`kernel_risk/metrics.json` holds every score, and `kernel_risk/model.json` the small trees of the app, which answer instantly in the browser. The blend needs real photos and a GPU.
 
 ```bash
 # put your Kaggle username in kernel_risk/kernel-metadata.json first

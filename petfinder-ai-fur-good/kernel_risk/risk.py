@@ -6,7 +6,7 @@ used: no rescuer identity and no listing history, so the same model works for a 
 - Folds are grouped by rescuer: the same rescuer never appears in both training and validation.
 - Compared with two baselines: the same risk for everyone, and a simple rule on age.
 - Checks: AUC, average precision, how many of the top 10 % really wait, calibration, and the error of each group.
-- Output: metrics.json, out-of-fold predictions, and the small linear model as JSON, which can run in the browser.
+- Output: metrics.json, out-of-fold predictions, and the small tree model of the app as JSON, which can run in the browser.
 """
 import json
 from pathlib import Path
@@ -26,8 +26,14 @@ CATEGORIES = ["Type", "Gender", "MaturitySize", "FurLength", "Vaccinated", "Dewo
 NUMBERS = ["log_age", "baby", "log_fee", "free", "log_photos", "no_photo", "has_video", "Quantity", "mixed_breed",
            "named", "log_words", "n_colors"]
 MORE_CATEGORIES = ["State", "Breed2", "Color2", "Color3"]  # only for the trees: the app's linear model stays small
+# The app's model: only what its form asks. Breeds with fewer than 40 listings count as 0, "other".
+APP_BREEDS = [20, 69, 78, 103, 109, 128, 141, 152, 179, 189, 195, 205, 213, 218, 307, 243, 247, 254, 264, 265, 266, 283, 285, 292, 299, 303, 306]
+APP_NUMBERS = ["Age", "Fee", "Photos", "has_video", "Quantity", "mixed_breed", "named", "Words", "n_colors"]
+APP_INPUTS = [*CATEGORIES, *APP_NUMBERS, "breed"]
+APP_ONLY = ["Age", "Fee", "Photos", "Words", "breed"]  # already in the other models under another form
+NEVER_RAISE = ["Photos", "Words", "named", "has_video"]  # a more complete listing must never look worse in the app
 FOLDS, SEED = 5, 42
-ROUNDS = {"trees": 300, "speed_trees": 250, "cat": 900}  # fixed in advance, no early stopping
+ROUNDS = {"trees": 300, "speed_trees": 250, "cat": 900, "app": 200}  # fixed in advance, no early stopping
 
 
 def data_folder():
@@ -140,6 +146,8 @@ def features(frame):
     for c in MORE_CATEGORIES:
         X[c] = frame[c].astype(int)
     X["Breed1"], X["Description"] = frame["Breed1"].astype(int), text
+    X["Age"], X["Fee"], X["Photos"] = (frame[c].astype(float) for c in ("Age", "Fee", "PhotoAmt"))
+    X["Words"], X["breed"] = text.str.split().str.len().astype(float), X["Breed1"].where(X["Breed1"].isin(APP_BREEDS), 0)
     return X.join(writing(text))
 
 
@@ -162,7 +170,7 @@ class Trees:
 
     @staticmethod
     def table(X):
-        return X.drop(columns="Description").astype({**dict.fromkeys(CATEGORIES, int), "Breed1": int})
+        return X.drop(columns=["Description", *APP_ONLY]).astype({**dict.fromkeys(CATEGORIES, int), "Breed1": int})
 
     def fit(self, X, y):
         import lightgbm as lgb
@@ -193,6 +201,26 @@ class SpeedTrees(Trees):
         return np.stack([1 - p, p], 1)
 
 
+class AppTrees:
+    """Two hundred small trees on the answers of the app's form: light enough for the browser."""
+
+    @staticmethod
+    def table(X):
+        return X[APP_INPUTS].astype({**dict.fromkeys(APP_INPUTS, float), "breed": int})
+
+    def fit(self, X, y):
+        import lightgbm as lgb
+        params = dict(objective="binary", learning_rate=0.07, num_leaves=8, min_data_in_leaf=40, feature_fraction=0.5,
+                      bagging_fraction=0.8, bagging_freq=1, lambda_l2=10, cat_smooth=50, verbose=-1, seed=0,
+                      monotone_constraints=[-int(c in NEVER_RAISE) for c in APP_INPUTS])
+        self.model = lgb.train(params, lgb.Dataset(self.table(X), y, categorical_feature=["breed"]), ROUNDS["app"])
+        return self
+
+    def predict_proba(self, X):
+        p = self.model.predict(self.table(X))
+        return np.stack([1 - p, p], 1)
+
+
 class Dense:
     """Logistic regression on the photo and text vectors."""
 
@@ -210,7 +238,7 @@ class Cat:
     columns = [*CATEGORIES, "Breed1", *MORE_CATEGORIES]
 
     def table(self, X):
-        return X.drop(columns="Description").astype(dict.fromkeys(self.columns, str))
+        return X.drop(columns=["Description", *APP_ONLY]).astype(dict.fromkeys(self.columns, str))
 
     def fit(self, X, y):
         from catboost import CatBoostClassifier
@@ -228,7 +256,7 @@ def measure(y, p):
             "precision_top_10pct": y[top].mean(), "brier": brier_score_loss(y, p)}
 
 
-MODELS = {"linear": linear, "linear_text": linear_text, "trees": Trees, "speed_trees": SpeedTrees, "cat": Cat}
+MODELS = {"linear": linear, "linear_text": linear_text, "trees": Trees, "speed_trees": SpeedTrees, "cat": Cat, "app": AppTrees}
 
 
 def logit(p):
@@ -287,23 +315,30 @@ def evaluate(frame, models=MODELS, vectors=None):
             else:
                 A = deep if name.endswith("_deep") else X
                 out[name][va] = make().fit(A.iloc[tr], target[tr]).predict_proba(A.iloc[va])[:, 1]
-    out["mean"] = np.mean([out[m] for m in models if m != "linear"], axis=0)
-    out["blend"] = blend([out[m] for m in models], y, frame["RescuerID"])
+    out["mean"] = np.mean([out[m] for m in models if m not in ("linear", "app")], axis=0)
+    out["blend"] = blend([out[m] for m in models if m != "app"], y, frame["RescuerID"])
     return y, out
 
 
 def export(frame):
-    """The linear model on all rows, as plain numbers for the app."""
+    """The app's trees, fitted on all rows, as plain lists.
+
+    A split is [input, limit, left, right, mean]. Left when the value is at most the limit, or is in it for a list of breeds.
+    mean is the average score of the listings that reach the split: the app uses it to explain a risk. A leaf is its score.
+    """
     X, y = features(frame), (frame["AdoptionSpeed"] == 4).to_numpy(int)
-    encode, model = linear().fit(X, y)
-    scaler, one_hot = encode.named_transformers_["numbers"], encode.named_transformers_["categories"]
-    w, k, categories = model.coef_[0], len(NUMBERS), {}
-    for c, values in zip(CATEGORIES, one_hot.categories_, strict=True):
-        categories[c] = {str(v): float(w[k + i]) for i, v in enumerate(values)}
-        k += len(values)
-    numbers = {c: {"mean": float(m), "scale": float(s), "weight": float(v)}
-               for c, m, s, v in zip(NUMBERS, scaler.mean_, scaler.scale_, w, strict=False)}
-    return {"intercept": float(model.intercept_[0]), "numbers": numbers, "categories": categories}
+
+    def walk(node):
+        if "leaf_value" in node:
+            return round(node["leaf_value"], 5), node["leaf_count"]
+        (left, a), (right, b) = walk(node["left_child"]), walk(node["right_child"])
+        means = [n[4] if isinstance(n, list) else n for n in (left, right)]
+        breeds = node["decision_type"] == "=="
+        limit = [int(v) for v in node["threshold"].split("||")] if breeds else round(node["threshold"], 4)
+        return [APP_INPUTS[node["split_feature"]], limit, left, right, round((means[0] * a + means[1] * b) / (a + b), 5)], a + b
+
+    trees = [walk(t["tree_structure"])[0] for t in AppTrees().fit(X, y).model.dump_model()["tree_info"]]
+    return {"inputs": APP_INPUTS, "breeds": APP_BREEDS, "trees": trees}
 
 
 def facts(frame):
@@ -324,11 +359,13 @@ def facts(frame):
 
 def score_exported(model, X):
     """Same computation as the app. Used to check the export."""
-    z = np.full(len(X), model["intercept"])
-    for c, d in model["numbers"].items():
-        z += (X[c].to_numpy(float) - d["mean"]) / d["scale"] * d["weight"]
-    for c, d in model["categories"].items():
-        z += X[c].map(d).fillna(0).to_numpy(float)
+    def score(node, row):
+        while isinstance(node, list):
+            value, limit = row[node[0]], node[1]
+            node = node[2] if (value in limit if isinstance(limit, list) else value <= limit) else node[3]
+        return node
+
+    z = np.array([sum(score(t, row) for t in model["trees"]) for row in AppTrees.table(X).to_dict("records")])
     return 1 / (1 + np.exp(-z))
 
 
@@ -364,9 +401,9 @@ def main():
     print(pd.DataFrame(errors).T.round(3).to_string())
     model = export(frame)
     X = features(frame)
-    gap = np.abs(score_exported(model, X) - linear().fit(X, y).predict_proba(X)[:, 1]).max()
-    assert gap < 1e-6, gap
-    Path("model.json").write_text(json.dumps(model, indent=1))
+    gap = np.abs(score_exported(model, X) - AppTrees().fit(X, y).predict_proba(X)[:, 1]).max()
+    assert gap < 1e-3, gap
+    Path("model.json").write_text(json.dumps(model, separators=(",", ":")))
     Path("metrics.json").write_text(json.dumps({"best": best, "models": table.to_dict("index"), "groups": errors}, indent=1, default=float))
     Path("facts.json").write_text(json.dumps(facts(frame), indent=1))
     pd.DataFrame({"PetID": frame["PetID"], "waits": y, **risks}).to_csv("oof.csv", index=False)
