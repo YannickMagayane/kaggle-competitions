@@ -54,6 +54,10 @@ Checked, and it is not a leak or a bug: a model cannot tell training rows from t
 
 - The mean price per place. It makes LightGBM and XGBoost slightly worse, so the coordinates already hold this information.
 - Prices of the closest listings in the [original dataset](https://www.kaggle.com/datasets/thedevastator/airbnb-prices-in-european-cities) (CC0), and a model trained on it: 97.92 against 97.86 on the first fold, 101.64 against 101.22 on the second.
+- Facts about the surroundings, without prices: number of listings nearby, distance to them, their average profile, difference from them. Each group adds 0.13 to 0.26 to the RMSE of a small LightGBM, on two folds.
+- Simpler or more random trees, weights that favour expensive listings, and a second model that corrects the mean: worse, or too small a gain to be sure.
+
+The mean of three seeds lowered the RMSE by 0.15 on the same two folds. Version 4, now running, uses it: the nine most useful models, each trained with five seeds, or eight for the networks.
 
 ## Run it
 

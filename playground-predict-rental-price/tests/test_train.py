@@ -77,3 +77,8 @@ def test_the_network_learns(listings):
     y = np.log(listings["price"].to_numpy())
     p, = t.network(epochs=15, seeds=1, width=64)(X.iloc[:1200], y[:1200], [X.iloc[1200:]])
     assert t.rmse(y[1200:], p) < 0.8 * y.std()
+
+
+def test_several_seeds_are_averaged():
+    a, b = t.seed_mean(lambda seed: [np.full(3, seed), np.full(2, 10.0 * seed)], 3)
+    assert a.tolist() == [1, 1, 1] and b.tolist() == [10, 10]

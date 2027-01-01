@@ -5,6 +5,7 @@
 - Places: mean log price per place (exact point, block, area...), after removing the effect of room type, capacity
   and bedrooms. Computed inside each training fold, with an inner split for the training rows.
 - Fixed numbers of rounds, no early stopping: no out-of-fold prediction is tuned on its own fold.
+- Every model is the mean of several seeds: it costs time only, and lowers the error of each model.
 - Blend: non-negative weights, scored on another split than the one used to fit them.
 """
 import time
@@ -101,34 +102,50 @@ def plain(X):
     return X.assign(**{c: X[c].cat.codes for c in CATEGORIES}).astype("float32")
 
 
-def lightgbm_model(objective, rounds=1500, leaves=63):
+def seed_mean(fit_predict, seeds):
+    """Mean of the predictions of several seeds. fit_predict(seed) returns one array per frame."""
+    return [np.mean(p, axis=0) for p in zip(*(fit_predict(s) for s in range(seeds)), strict=True)]
+
+
+def lightgbm_model(objective, rounds=1500, leaves=63, seeds=5):
     def run(A, t, frames):
         import lightgbm as lgb
         params = dict(objective=objective, learning_rate=0.03, num_leaves=leaves, min_data_in_leaf=30, feature_fraction=0.5,
-                      bagging_fraction=0.8, bagging_freq=1, lambda_l2=5, cat_smooth=20, verbose=-1, seed=0)
-        model = lgb.train(params, lgb.Dataset(A, t), rounds)
-        return [model.predict(f) for f in frames]
+                      bagging_fraction=0.8, bagging_freq=1, lambda_l2=5, cat_smooth=20, verbose=-1)
+        data = lgb.Dataset(A, t, free_raw_data=False)
+
+        def one(seed):
+            model = lgb.train({**params, "seed": seed}, data, rounds)
+            return [model.predict(f) for f in frames]
+        return seed_mean(one, seeds)
     return run
 
 
-def xgboost_model(objective, rounds=2500, depth=8):
+def xgboost_model(objective, rounds=2500, depth=8, seeds=5):
     def run(A, t, frames):
         import xgboost as xgb
         params = dict(objective=objective, learning_rate=0.02, max_depth=depth, min_child_weight=20, subsample=0.8,
-                      colsample_bytree=0.4, reg_lambda=5, max_bin=512, device="cuda", seed=0)
-        model = xgb.train(params, xgb.DMatrix(plain(A), t), rounds)
-        return [model.predict(xgb.DMatrix(plain(f))) for f in frames]
+                      colsample_bytree=0.4, reg_lambda=5, max_bin=512, device="cuda")
+        data, ready = xgb.DMatrix(plain(A), t), [xgb.DMatrix(plain(f)) for f in frames]
+
+        def one(seed):
+            model = xgb.train({**params, "seed": seed}, data, rounds)
+            return [model.predict(f) for f in ready]
+        return seed_mean(one, seeds)
     return run
 
 
-def catboost_model(rounds=6000, depth=8):
+def catboost_model(rounds=6000, depth=8, seeds=5):
     def run(A, t, frames):
         from catboost import CatBoostRegressor
         ready = [f.assign(**{c: f[c].astype(str) for c in CATEGORIES}) for f in (A, *frames)]
-        model = CatBoostRegressor(iterations=rounds, depth=depth, learning_rate=0.04, l2_leaf_reg=5, border_count=254,
-                                  task_type="GPU", devices="0", random_seed=0, verbose=0, allow_writing_files=False)
-        model.fit(ready[0], t, cat_features=CATEGORIES)
-        return [model.predict(f) for f in ready[1:]]
+
+        def one(seed):
+            model = CatBoostRegressor(iterations=rounds, depth=depth, learning_rate=0.04, l2_leaf_reg=5, border_count=254,
+                                      task_type="GPU", devices="0", random_seed=seed, verbose=0, allow_writing_files=False)
+            model.fit(ready[0], t, cat_features=CATEGORIES)
+            return [model.predict(f) for f in ready[1:]]
+        return seed_mean(one, seeds)
     return run
 
 
@@ -152,7 +169,7 @@ class Waves:
         return np.hstack([Z, np.sin(angles), np.cos(angles), *hot]).astype("float32")
 
 
-def network(epochs=24, seeds=3, width=768):
+def network(epochs=24, seeds=8, width=768):
     """Plain feed-forward network with a fixed number of epochs. Mean of several seeds."""
     def run(A, t, frames):
         import torch
@@ -204,17 +221,10 @@ MODELS = {  # name: (model, power of the price to learn, uses the place encoding
     "nn_root": (network(), 0.5, False),
     "lgb_quarter": (lightgbm_model("regression"), 0.25, False),
     "lgb_root": (lightgbm_model("regression"), 0.5, False),
-    "lgb_log_deep": (lightgbm_model("regression", 1500, 255), 0, False),
     "lgb_log": (lightgbm_model("regression"), 0, False),
-    "lgb_log_te": (lightgbm_model("regression"), 0, True),
     "lgb_log_te_small": (lightgbm_model("regression", 3000, 15), 0, True),
-    "lgb_tweedie_te": (lightgbm_model("tweedie"), 1, True),
     "xgb_log": (xgboost_model("reg:squarederror"), 0, False),
-    "xgb_log_te": (xgboost_model("reg:squarederror"), 0, True),
-    "xgb_gamma_te": (xgboost_model("reg:gamma"), 1, True),
     "xgb_price_te": (xgboost_model("reg:squarederror", 1500, 7), 1, True),
-    "cat_log": (catboost_model(), 0, False),
-    "cat_log_te": (catboost_model(), 0, True),
     "cat_price_te": (catboost_model(4000, 7), 1, True),
 }
 
