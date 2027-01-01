@@ -9,6 +9,7 @@
 | **Code** | [kaggle-competitions/petfinder-ai-fur-good/app](https://github.com/YannickMagayane/kaggle-competitions/tree/main/petfinder-ai-fur-good/app) |
 | **Data** | 14,993 past listings |
 | **Model** | AUC 0.753 in the app, 0.801 for the full blend |
+| **Effect** | With money for 10 pets out of 100, our order reaches 6.4 that really wait. A random order, 2.7 |
 | **Inference cost** | Zero: it runs in the browser |
 
 ## 1. The problem
@@ -23,8 +24,11 @@ Long Wait Club turns that wait into a reason to give. It estimates which pets ri
 |:---|:---|:---|
 | **See** | Pets ordered by risk, in plain words: "71 in 100 similar pets still wait after 100 days" | The risk of a pet, updated as they type |
 | **Understand** | The main reasons, one need and its progress | What raises the risk, and what could help |
-| **Do** | Give once or monthly | Preview the card, then publish it |
+| **Do** | Give once or monthly, share the page of a pet | Publish the card, send news, mark an adoption |
+| **Come back** | Read the news of their pets. After an adoption, the site proposes the next one | See the risk fall as the listing improves |
 | **Account** | Not needed | Only to publish, which keeps fake listings out |
+
+Companies sponsor a whole group with one gift, such as every pet without a vaccine. The highest risks are served first, and nothing is charged beyond what is missing. On phones, the site is laid out like an app.
 
 ## 3. Data and model
 
@@ -71,6 +75,19 @@ Pets with more photos wait less often:
 
 This is a link, not proof that photos cause adoptions, and the site says so.
 
+### What the order changes for the money
+
+I drew 2,000 random sites of 100 pets, with money for 10, using only predictions for unseen rescuers.
+
+| Order of the pets | Really waiting, among the 10 helped |
+|:---|---:|
+| Random | 2.7 |
+| Oldest first | 3.7 |
+| **Model in the app** | **6.4** |
+| Blend | 7.1 |
+
+This measures who gets the money, not whether people give more.
+
 ## 4. From the notebook to the product
 
 The app runs 200 small trees in the visitor's browser: 13 KB once compressed. They use only the answers of the form. Adding the breed to it moved the AUC from 0.717 to 0.753, more than any tuning did. The trees are built so that more photos, more words, a name or a video can never raise the risk. The blend needs real photos and a GPU: it shows what a nightly ranking could add, and is not in the app.
@@ -81,7 +98,7 @@ The server computes the risk again when a pet is saved, so nobody can send a fal
 
 ### Who pays
 
-Animal lovers, once or monthly, for a named pet and a named need. Companies could fund a whole group, such as every pet without a vaccine.
+Animal lovers, once or monthly, for a named pet and a named need. Companies, for a whole group.
 
 ### How it arrives
 
