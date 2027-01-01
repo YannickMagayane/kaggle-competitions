@@ -49,6 +49,7 @@ def features(frame):
     X["n_colors"] = (frame[["Color1", "Color2", "Color3"]] > 0).sum(axis=1).astype(float)
     X["care"] = (frame[["Vaccinated", "Dewormed", "Sterilized"]] == 1).sum(axis=1).astype(float)  # 1: yes
     X["care_unknown"] = (frame[["Vaccinated", "Dewormed", "Sterilized"]] == 3).sum(axis=1).astype(float)
+    X["photos_per_pet"], X["fee_per_pet"] = frame["PhotoAmt"] / frame["Quantity"], frame["Fee"] / frame["Quantity"]
     for c in MORE_CATEGORIES:
         X[c] = frame[c].astype(int)
     X["Breed1"], X["Description"] = frame["Breed1"].astype(int), text
