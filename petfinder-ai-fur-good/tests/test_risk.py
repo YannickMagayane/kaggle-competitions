@@ -90,3 +90,11 @@ def test_the_exported_model_gives_the_same_risk(listings):
     X, y = r.features(listings), (listings["AdoptionSpeed"] == 4).to_numpy(int)
     expected = r.linear().fit(X, y).predict_proba(X)[:, 1]
     np.testing.assert_allclose(r.score_exported(r.export(listings), X), expected, atol=1e-6)
+
+
+def test_facts_hold_totals_only(listings):
+    found = r.facts(listings)
+    for name in ("photos", "words", "age"):
+        assert sum(g["listings"] for g in found[name]) == found["listings"] == len(listings)
+        weighted = sum(g["share"] * g["listings"] for g in found[name]) / len(listings)
+        assert abs(weighted - found["share"]) < 1e-9

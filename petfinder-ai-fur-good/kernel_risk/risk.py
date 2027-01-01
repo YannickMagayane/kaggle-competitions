@@ -306,6 +306,22 @@ def export(frame):
     return {"intercept": float(model.intercept_[0]), "numbers": numbers, "categories": categories}
 
 
+def facts(frame):
+    """Share of pets still waiting after 100 days, per group. Totals only, no listing: the app can show them."""
+    waits = (frame["AdoptionSpeed"] == 4).astype(float)
+    words = frame["Description"].fillna("").str.split().str.len()
+    cuts = {
+        "photos": (frame["PhotoAmt"], [-1, 0, 1, 3, 5, np.inf], ["None", "1", "2 to 3", "4 to 5", "6 or more"]),
+        "words": (words, [-1, 10, 30, 60, 120, np.inf], ["Up to 10", "11 to 30", "31 to 60", "61 to 120", "More than 120"]),
+        "age": (frame["Age"], [-1, 3, 12, 36, np.inf], ["Up to 3 months", "4 to 12 months", "1 to 3 years", "Over 3 years"]),
+    }
+    out = {"listings": len(frame), "share": float(waits.mean())}
+    for name, (values, edges, labels) in cuts.items():
+        groups = waits.groupby(pd.cut(values, edges, labels=labels), observed=True).agg(["mean", "size"])
+        out[name] = [{"label": str(k), "share": float(g["mean"]), "listings": int(g["size"])} for k, g in groups.iterrows()]
+    return out
+
+
 def score_exported(model, X):
     """Same computation as the app. Used to check the export."""
     z = np.full(len(X), model["intercept"])
@@ -352,6 +368,7 @@ def main():
     assert gap < 1e-6, gap
     Path("model.json").write_text(json.dumps(model, indent=1))
     Path("metrics.json").write_text(json.dumps({"best": best, "models": table.to_dict("index"), "groups": errors}, indent=1, default=float))
+    Path("facts.json").write_text(json.dumps(facts(frame), indent=1))
     pd.DataFrame({"PetID": frame["PetID"], "waits": y, **risks}).to_csv("oof.csv", index=False)
     print(f"best: {best} | CV AUC {table.loc[best, 'auc']:.4f}")
     print("DONE")
