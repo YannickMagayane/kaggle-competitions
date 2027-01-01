@@ -34,6 +34,16 @@ def load():
     return pd.read_csv(path)
 
 
+def writing(text):
+    """How the description is written, whatever its language."""
+    size = text.str.len().clip(lower=1)
+    return pd.DataFrame({
+        "characters": text.str.len(), "sentences": text.str.count(r"[.!?\n]+"),
+        "capitals": text.str.count(r"[A-Z]") / size, "digits": text.str.count(r"[0-9]") / size,
+        "exclamations": text.str.count("!") / size, "other_alphabet": text.str.count(r"[^\x00-\x7f]") / size,
+    }).astype(float)
+
+
 def features(frame):
     X = frame[CATEGORIES].astype(str)
     text = frame["Description"].fillna("")
@@ -53,7 +63,7 @@ def features(frame):
     for c in MORE_CATEGORIES:
         X[c] = frame[c].astype(int)
     X["Breed1"], X["Description"] = frame["Breed1"].astype(int), text
-    return X
+    return X.join(writing(text))
 
 
 def linear():

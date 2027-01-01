@@ -29,6 +29,12 @@ def test_features_ignore_the_answer_and_the_rescuer(listings):
     assert not r.features(listings).isna().any().any()
 
 
+def test_writing_handles_empty_and_foreign_text():
+    w = r.writing(pd.Series(["", "HELLO! 24", "可爱"]))
+    assert np.isfinite(w.to_numpy()).all()
+    assert w["capitals"].tolist()[:2] == [0, 5 / 9] and w["other_alphabet"].iloc[2] == 1
+
+
 def test_the_model_beats_the_baselines(listings):
     y, risks = r.evaluate(listings)
     assert r.measure(y, risks["linear"])["auc"] > 0.6 > r.measure(y, risks["constant"])["auc"]
