@@ -6,7 +6,7 @@
 
 **Sponsor the pets that wait the longest.** A model estimates which pets risk staying without a home for more than 100 days. The app shows these pets first to sponsors, and explains why to the shelter.
 
-The model is meant to be small enough to run in the browser, so each prediction costs nothing.
+The models of the app are small enough to run in the browser, so each prediction costs nothing.
 
 ## In short
 
@@ -22,8 +22,11 @@ The model is meant to be small enough to run in the browser, so each prediction 
 |---|---|
 | Waiting-risk model (`kernel_risk/`) | done, AUC 0.815 |
 | Web app with simulated payments (Django, React, Docker) | [online](https://longwait.rehoboth-services.org), code in [`app/`](app/) |
+| Shelter accounts, real photos, private management page | done |
+| Photo analysis in the browser (trained in the notebook) | done, AUC 0.767, advice only |
+| Reader of descriptions in the browser ([`app/shared/text_model/`](app/shared/text_model/)) | done, F1 0.77 on 170 sentences |
 | Nightly link from the notebook to the app | done |
-| Video and writeup | [video](https://youtu.be/_e4p2OvERbw), [writeup](app/docs/writeup.md) |
+| Video and writeup | [video](https://youtu.be/nWHQ203Xnks), [writeup](app/docs/writeup.md) |
 
 ## The model
 
@@ -31,10 +34,11 @@ The model is meant to be small enough to run in the browser, so each prediction 
 
 - folds are grouped by rescuer, so the score holds for a shelter that the model has never seen;
 - it is compared with two baselines: the same risk for every pet, and a simple rule on age;
-- version 2 adds the region, the second breed, how the description is written, and vectors from pretrained networks: DINOv2 and CLIP for the first four photos, multilingual E5 for the texts;
+- the full blend also uses the region, the second breed, how the description is written, and vectors from pretrained networks: DINOv2 and CLIP for the first four photos, multilingual E5 for the texts;
 - LightGBM, CatBoost and linear models are blended, with weights fitted on other rescuers, and the gain is given with a 95 % interval;
 - it reports the ranking quality, the calibration and the error of each group (dogs, cats, age, no photo);
-- the app gets its own model, 200 small trees on the answers of its form, exported as JSON; a test checks that both give the same risk, and that a more complete listing never looks worse.
+- the app gets its own model, 200 small trees on the answers of its form, exported as JSON; a test checks that both give the same risk, and that a more complete listing never looks worse;
+- a second set of small trees also reads the first photo, through CLIP, to advise which photo to put first.
 
 28 % of the 14,993 listings were still waiting after 100 days. Scores on rescuers that the model has never seen:
 
@@ -83,6 +87,12 @@ kaggle kernels push -p kernel_risk --accelerator NvidiaTeslaT4
 pip install -r ../requirements-dev.txt
 python -m pytest -q tests
 ```
+
+## The reader of descriptions
+
+It is trained outside the Kaggle notebook, by `app/shared/text_model/train.py`. It tells a shelter which questions of families a text answers, and points at behaviour or health problems. It never changes the risk.
+
+On 170 real sentences kept for the test, its F1 is 0.77, against 0.67 for a search of keywords. The sentences were labelled with an AI assistant, which also helped to choose the keywords: this is a first measure. It reads English only and can be wrong: "He doesn't bite" may raise an alert.
 
 ## Data and license
 
