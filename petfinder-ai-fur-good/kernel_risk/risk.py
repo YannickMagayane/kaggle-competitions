@@ -339,7 +339,7 @@ def main():
     change, low, high = gain(y, risks["trees"], p, frame["RescuerID"])
     print(f"gain over the trees alone: {change:+.4f}, 95 % interval {low:+.4f} to {high:+.4f}")
     bins = pd.qcut(p, 10, labels=False, duplicates="drop")
-    print("calibration (predicted, real):", [(round(p[bins == b].mean(), 3), round(y[bins == b].mean(), 3)) for b in np.unique(bins)])
+    print("calibration (predicted, real):", [(round(float(p[bins == b].mean()), 3), round(float(y[bins == b].mean()), 3)) for b in np.unique(bins)])
     groups = {"dogs": frame["Type"] == 1, "cats": frame["Type"] == 2, "under 4 months": frame["Age"] <= 3,
               "over 1 year": frame["Age"] > 12, "no photo": frame["PhotoAmt"] == 0, "several pets": frame["Quantity"] > 1}
     errors = {g: {"rows": int(m.sum()), "real": float(y[m].mean()), "predicted": float(p[m].mean()),
