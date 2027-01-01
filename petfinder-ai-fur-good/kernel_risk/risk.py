@@ -329,6 +329,7 @@ def main():
     folder = data_folder()
     frame = pd.read_csv(folder / "train/train.csv")
     vectors = describe(frame, folder / "train_images")
+    np.savez_compressed("vectors.npz", PetID=frame["PetID"].to_numpy(str), **{k: v.astype("float16") for k, v in vectors.items()})
     y, risks = evaluate(frame, vectors=vectors)
     table = pd.DataFrame({m: measure(y, p) for m, p in risks.items()}).T
     print(f"{len(y)} listings, {y.mean():.3f} still waiting after 100 days")
