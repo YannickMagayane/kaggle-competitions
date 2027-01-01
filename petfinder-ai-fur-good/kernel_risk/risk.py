@@ -47,6 +47,8 @@ def features(frame):
     X["named"] = (~name.str.contains("no name") & (name.str.len() > 1)).astype(float)
     X["log_words"] = np.log1p(text.str.split().str.len())
     X["n_colors"] = (frame[["Color1", "Color2", "Color3"]] > 0).sum(axis=1).astype(float)
+    X["care"] = (frame[["Vaccinated", "Dewormed", "Sterilized"]] == 1).sum(axis=1).astype(float)  # 1: yes
+    X["care_unknown"] = (frame[["Vaccinated", "Dewormed", "Sterilized"]] == 3).sum(axis=1).astype(float)
     for c in MORE_CATEGORIES:
         X[c] = frame[c].astype(int)
     X["Breed1"], X["Description"] = frame["Breed1"].astype(int), text
