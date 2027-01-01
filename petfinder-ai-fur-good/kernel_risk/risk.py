@@ -193,6 +193,17 @@ class SpeedTrees(Trees):
         return np.stack([1 - p, p], 1)
 
 
+class Dense:
+    """Logistic regression on the photo and text vectors."""
+
+    def fit(self, V, y):
+        self.model = make_pipeline(StandardScaler(), LogisticRegression(C=0.001, max_iter=500)).fit(V, y)
+        return self
+
+    def predict_proba(self, V):
+        return self.model.predict_proba(V)
+
+
 class Cat:
     """CatBoost, with every category and the breed handled as such."""
 

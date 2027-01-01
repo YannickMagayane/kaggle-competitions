@@ -70,6 +70,14 @@ def test_gain_is_zero_for_the_same_risk_and_positive_for_a_better_one(listings):
     assert r.gain(y, noise, noise + y, listings["RescuerID"], 20)[1] > 0
 
 
+def test_dense_learns_from_vectors():
+    rng = np.random.default_rng(0)
+    V = rng.normal(size=(600, 20))
+    y = (V[:, 0] + rng.normal(size=600) > 0).astype(int)
+    p = r.Dense().fit(V[:400], y[:400]).predict_proba(V[400:])[:, 1]
+    assert r.measure(y[400:], p)["auc"] > 0.7
+
+
 def test_the_exported_model_gives_the_same_risk(listings):
     X, y = r.features(listings), (listings["AdoptionSpeed"] == 4).to_numpy(int)
     expected = r.linear().fit(X, y).predict_proba(X)[:, 1]
