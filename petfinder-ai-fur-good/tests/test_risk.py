@@ -20,7 +20,7 @@ def listings():
                          Description=rng.choice(["a very sweet dog looking for a home", None], n),
                          RescuerID=rng.integers(0, 200, n).astype(str), PetID=[f"p{i}" for i in range(n)])
     waits = rng.random(n) < 1 / (1 + np.exp(2 - frame["Age"] / 15))
-    return frame.assign(AdoptionSpeed=np.where(waits, 4, 1))
+    return frame.assign(AdoptionSpeed=np.where(waits, 4, rng.integers(0, 4, n)))
 
 
 def test_features_ignore_the_answer_and_the_rescuer(listings):
@@ -37,7 +37,7 @@ def test_writing_handles_empty_and_foreign_text():
 
 def test_the_model_beats_the_baselines(listings):
     y, risks = r.evaluate(listings)
-    assert r.measure(y, risks["linear"])["auc"] > 0.6 > r.measure(y, risks["constant"])["auc"]
+    assert min(r.measure(y, risks[m])["auc"] for m in ("linear", "trees", "speed_trees")) > 0.6 > r.measure(y, risks["constant"])["auc"]
 
 
 def test_the_exported_model_gives_the_same_risk(listings):

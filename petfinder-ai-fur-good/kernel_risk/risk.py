@@ -100,6 +100,22 @@ class Trees:
         return np.stack([1 - p, p], 1)
 
 
+class SpeedTrees(Trees):
+    """Same trees, but they learn the five adoption speeds, which say more than waits or not."""
+
+    def fit(self, X, speed):
+        import lightgbm as lgb
+        params = dict(objective="multiclass", num_class=5, learning_rate=0.03, num_leaves=12, min_data_in_leaf=40,
+                      feature_fraction=0.5, bagging_fraction=0.8, bagging_freq=1, lambda_l2=10, cat_smooth=50, verbose=-1)
+        data = lgb.Dataset(self.table(X), speed, categorical_feature=["Breed1", *MORE_CATEGORIES], free_raw_data=False)
+        self.models = [lgb.train({**params, "seed": seed}, data, 250) for seed in range(3)]
+        return self
+
+    def predict_proba(self, X):
+        p = np.mean([m.predict(self.table(X)) for m in self.models], axis=0)[:, 4]
+        return np.stack([1 - p, p], 1)
+
+
 def measure(y, p):
     top = np.argsort(-p, kind="stable")[:max(1, len(y) // 10)]
     return {"auc": roc_auc_score(y, p), "average_precision": average_precision_score(y, p),
@@ -109,7 +125,8 @@ def measure(y, p):
 def evaluate(frame):
     """Out-of-fold risk of every model. Returns (target, {name: risk})."""
     X, y = features(frame), (frame["AdoptionSpeed"] == 4).to_numpy(int)
-    models = {"linear": linear, "linear_text": linear_text, "trees": Trees}
+    speed = frame["AdoptionSpeed"].to_numpy(int)
+    models = {"linear": linear, "linear_text": linear_text, "trees": Trees, "speed_trees": SpeedTrees}
     out = {m: np.zeros(len(y)) for m in ("constant", "age_rule", *models)}
     for tr, va in StratifiedGroupKFold(FOLDS, shuffle=True, random_state=SEED).split(X, y, frame["RescuerID"]):
         out["constant"][va] = y[tr].mean()
@@ -117,7 +134,7 @@ def evaluate(frame):
         rates = {a: y[tr][ages[tr] == a].mean() for a in range(3)}
         out["age_rule"][va] = [rates[a] for a in ages[va]]
         for name, make in models.items():
-            out[name][va] = make().fit(X.iloc[tr], y[tr]).predict_proba(X.iloc[va])[:, 1]
+            out[name][va] = make().fit(X.iloc[tr], (speed if make is SpeedTrees else y)[tr]).predict_proba(X.iloc[va])[:, 1]
     out["mean"] = (out["linear_text"] + out["trees"]) / 2
     return y, out
 
