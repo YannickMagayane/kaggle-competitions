@@ -334,7 +334,7 @@ def main():
     table = pd.DataFrame({m: measure(y, p) for m, p in risks.items()}).T
     print(f"{len(y)} listings, {y.mean():.3f} still waiting after 100 days")
     print(table.round(4).to_string())
-    best = table["auc"].idxmax()
+    best = "blend"  # chosen in advance, not because it scores best here
     p = risks[best]
     change, low, high = gain(y, risks["trees"], p, frame["RescuerID"])
     print(f"gain over the trees alone: {change:+.4f}, 95 % interval {low:+.4f} to {high:+.4f}")
