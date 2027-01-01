@@ -14,8 +14,14 @@ JSON only, under `/api/`. Amounts are whole Malaysian ringgit. Errors come with 
 | `POST /sponsorships/` | Who holds the keys, 30 per minute | `{"keys": [...]}`, 20 at most: the sponsored pets with their news, and `next`, another pet to help once the first needs nothing more |
 | `GET /groups/` | Anyone | Groups that a company can sponsor: pets in need, ringgit missing |
 | `POST /pledges/` | Anyone, same limit as payments | Simulated payment of a company for a group |
+| `POST /pets/<id>/photos/` | Its shelter, 30 per minute | One file, `photo`: JPEG, PNG or WebP, 4 MB at most, 5 per pet. Answers its `url` |
+| `DELETE /photos/<id>/` | Its shelter | Removes a photo and its file |
+| `POST /session/register/` | Anyone, 5 per hour | New shelter: `email`, `password`, `shelter`, `city`. Signs it in |
+| `GET /manage/` | Managers | Totals of the site and its latest 200 shelters |
+| `GET`, `PUT /manage/shelters/<id>/` | Managers | Pets of a shelter; `{"active": false}` suspends it, `true` restores it |
+| `DELETE /manage/photos/<id>/` | Managers | Removes any photo |
 | `GET /session/` | Anyone | `{"shelter": name or null}`, and sets the CSRF cookie |
-| `POST /session/login/` | Anyone, 5 per minute | `username`, `password` |
+| `POST /session/login/` | Anyone, 5 per minute | `username` (the email, for shelters), `password` |
 | `DELETE /session/` | Anyone | Signs out |
 
 A sign-in, and any request sent while signed in that changes something, needs the `csrftoken` cookie's value in the `X-CSRFToken` header.
@@ -46,6 +52,10 @@ A sign-in, and any request sent while signed in that changes something, needs th
 ```
 
 `asked` is the most the company gives, 50 to 20000. The money goes to the highest risk first, each pet up to its goal. The answer holds `used`, what was really needed, and `gifts`, one line per pet. Same status codes as above.
+
+## Suspended shelters
+
+A new shelter is active at once. A manager can suspend it, then restore it. While it is suspended, it can sign in but cannot add pets, photos or news (403), and only its own account and the managers see its pets: for everyone else, the lists leave them out, and the page, the photos and the payments answer 404. `active` in the session and `public` in the page of a pet say where it stands.
 
 ## Shared pages
 

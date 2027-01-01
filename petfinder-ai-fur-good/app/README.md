@@ -42,7 +42,7 @@ One container serves the API and the interface. To put it online, run it behind 
 python shared/sync_model.py
 ```
 
-The app uses 200 small trees on the answers of its form (AUC 0.754), which run in the browser for free. The full blend (AUC 0.801) needs photos and a GPU: it is not in the app yet.
+The app uses 200 small trees on the answers of its form (AUC 0.754), which run in the browser for free. Photo analysis, also in the browser, reaches 0.767 and only gives advice. The full blend (AUC 0.815) needs a GPU: it is not in the app.
 `backend/pets/risk.py` and `frontend/src/risk.ts` hold the same computation, and `shared/risk_cases.json` checks that they agree. Saved risks are computed again at each start.
 
 `shared/facts.json` holds totals computed by the notebook on the 14,993 past listings. The listings themselves are never in the app or in this repository: the competition rules forbid sharing them.

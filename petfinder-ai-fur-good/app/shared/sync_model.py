@@ -17,6 +17,10 @@ OWNER, SLUG = "yannickmagayane", "petfinder-adoption-risk"
 sys.path.insert(0, str(HERE.parent / "backend"))
 
 
+# The photo network that the browser loads. A notebook that names another file is refused.
+NETWORK = ["Xenova/clip-vit-base-patch32", "onnx/vision_model_quantized.onnx", "6b7c523703ae26e39be4b03774966f8571c7f523"]
+
+
 def fetch(url):
     if not url.startswith("https://"):
         sys.exit("Refused: not an HTTPS address.")
@@ -30,7 +34,7 @@ def notebook_files():
     urls = {f["fileName"]: f["url"] for f in listing.get("files", [])}
     if not {"model.json", "metrics.json"} <= set(urls):
         return None
-    return {name: fetch(urls[name]) for name in ("model.json", "metrics.json", "facts.json") if name in urls}
+    return {name: fetch(urls[name]) for name in ("model.json", "metrics.json", "facts.json", "photo_model.json") if name in urls}
 
 
 def check(model):
@@ -44,6 +48,21 @@ def check(model):
     if not 500 <= len(words) <= 10_000 or not all(isinstance(w, str) and re.fullmatch(r"[a-z]{2,30}", w) for w in words):
         sys.exit("The notebook's word list is invalid.")
 
+    if not valid_trees(model["trees"], known):
+        sys.exit("The notebook's model is invalid.")
+
+
+def check_photo(photo):
+    """Refuses a photo model that the browser could not compute."""
+    from pets.risk import inputs
+    known = {*inputs(json.loads((HERE / "risk_cases.json").read_text())[0]["pet"]), *(f"small_{i}" for i in range(24))}
+    rows = [photo["mean"], *photo["axes"]]
+    numbers = all(len(row) == 512 and all(isinstance(v, (int, float)) and math.isfinite(v) for v in row) for row in rows)
+    if photo["network"] != NETWORK or len(rows) != 25 or not numbers or not valid_trees(photo["trees"], known):
+        sys.exit("The notebook's photo model is invalid.")
+
+
+def valid_trees(trees, known):
     def valid(node, depth=0):
         if not isinstance(node, list):
             return isinstance(node, (int, float)) and math.isfinite(node)
@@ -53,8 +72,7 @@ def check(model):
         limits = limit if isinstance(limit, list) else [limit]
         return name in known and all(math.isfinite(v) for v in (*limits, mean)) and valid(left, depth + 1) and valid(right, depth + 1)
 
-    if not model["trees"] or not all(valid(t) for t in model["trees"]):
-        sys.exit("The notebook's model is invalid.")
+    return bool(trees) and all(valid(t) for t in trees)
 
 
 def check_facts(facts):
@@ -79,6 +97,9 @@ def main():
         print("The latest finished run is older than the app's model: the app keeps its current one.")
         return
     check(model)
+    if "photo_model.json" in files:
+        check_photo(files["photo_model.json"])
+        (HERE / "photo_model.json").write_text(json.dumps(files["photo_model.json"], separators=(",", ":")) + "\n")
     app, blend = metrics["models"]["app"], metrics["models"][metrics["best"]]
     if "facts.json" in files:
         # Runs older than version 6 have no "money": keep the app's own.
@@ -88,6 +109,7 @@ def main():
     (HERE / "risk_model.json").write_text(json.dumps(model, separators=(",", ":")) + "\n")
     write("scores.json", {
         "notebook": f"https://www.kaggle.com/code/{OWNER}/{SLUG}", "app_auc": app["auc"], "app_top": app["precision_top_10pct"],
+        "photo_auc": metrics["models"].get("app_photo", {}).get("auc"),
         "best_auc": blend["auc"], "best_top": blend["precision_top_10pct"]})
     subprocess.run([sys.executable, str(HERE / "make_cases.py")], check=True)
     print(f"Model updated from {OWNER}/{SLUG}: AUC {app['auc']:.3f} in the app, {blend['auc']:.3f} for the full blend.")

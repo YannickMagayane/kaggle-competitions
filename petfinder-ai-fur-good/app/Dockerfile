@@ -16,6 +16,7 @@ COPY backend/ ./
 COPY shared/ ../shared/
 COPY --from=interface /app/frontend/dist ../frontend/dist
 RUN DJANGO_DEBUG=1 python manage.py collectstatic --noinput -v 0 \
+    && python -m whitenoise.compress -q ../frontend/dist \
     && useradd --uid 10001 --no-create-home app && mkdir /data && chown app /data
 USER app
 VOLUME /data

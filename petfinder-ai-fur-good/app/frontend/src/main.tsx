@@ -5,6 +5,7 @@ import { Companies } from "./Companies";
 import { Home } from "./Home";
 import { MyPets } from "./MyPets";
 import { PetPage } from "./PetPage";
+import { Manage } from "./Manage";
 import { Portrait } from "./Portrait";
 import { ShelterSpace } from "./ShelterSpace";
 import "@fontsource-variable/bricolage-grotesque";
@@ -33,7 +34,7 @@ function App() {
     addEventListener("hashchange", update);
     return () => removeEventListener("hashchange", update);
   }, []);
-  const current = petId ? "" : ["/#/my", "/#/companies", "/#/shelter"].find((p) => `/${path}`.startsWith(p)) ?? "/";
+  const current = petId ? "" : ["/#/my", "/#/companies", "/#/shelter", "/#/manage"].find((p) => `/${path}`.startsWith(p)) ?? "/";
   return (
     <>
       <header>
@@ -41,7 +42,7 @@ function App() {
         <nav>{PAGES.map(([to, label, icon]) => (
           <a key={to} href={to} aria-current={current === to ? "page" : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon} /></svg>{label}</a>))}</nav>
       </header>
-      {petId ? <PetPage id={petId} /> : current === "/#/my" ? <MyPets path={path} /> : current === "/#/companies" ? <Companies /> : current === "/#/shelter" ? <ShelterSpace /> : <Home />}
+      {petId ? <PetPage id={petId} /> : current === "/#/my" ? <MyPets path={path} /> : current === "/#/companies" ? <Companies /> : current === "/#/shelter" ? <ShelterSpace /> : current === "/#/manage" ? <Manage /> : <Home />}
       <div className="queue" aria-hidden="true">{QUEUE.map((p) => <Portrait key={p.color} {...p} />)}</div>
       <footer>
         <p>Demo with made-up pets and simulated payments.</p>

@@ -20,7 +20,7 @@ The model is meant to be small enough to run in the browser, so each prediction 
 
 | Part | State |
 |---|---|
-| Waiting-risk model (`kernel_risk/`) | second version done, AUC 0.801 |
+| Waiting-risk model (`kernel_risk/`) | done, AUC 0.815 |
 | Web app with simulated payments (Django, React, Docker) | [online](https://longwait.rehoboth-services.org), code in [`app/`](app/) |
 | Nightly link from the notebook to the app | done |
 | Video and writeup | [video](https://youtu.be/_e4p2OvERbw), [writeup](app/docs/writeup.md) |
@@ -41,18 +41,19 @@ The model is meant to be small enough to run in the browser, so each prediction 
 | Model | AUC | Really waiting, among the 10 % judged most at risk |
 |---|---|---|
 | Rule on age only | 0.618 | 38 % |
-| Linear | 0.717 | 58 % |
-| Linear with the words of the description | 0.728 | 62 % |
+| Linear | 0.742 | 60 % |
+| Linear with the words of the description | 0.751 | 63 % |
 | **Small trees, used in the app** | **0.754** | **64 %** |
-| LightGBM, without photos | 0.758 | 67 % |
+| The same, with photo analysis | 0.767 | 66 % |
+| LightGBM, listing data only | 0.770 | 68 % |
 | Photo and text vectors only | 0.767 | 66 % |
-| LightGBM with photo and text vectors | 0.789 | 70 % |
-| **Blend of all models** | **0.801** | **73 %** |
+| LightGBM with photo and text vectors | 0.803 | 71 % |
+| **Blend of all models** | **0.815** | **73 %** |
 
-- The blend gains 0.043 over LightGBM without photos (95 % interval: 0.034 to 0.050).
-- The predicted risks are close to the real rates: 74 % predicted and 73 % real in the highest tenth, 3 % and 2 % in the lowest.
-- The weakest group is pets without a photo: 341 listings, AUC 0.685.
-- Most of the gain of the app's model over the linear one comes from one more question in the form: the breed.
+- The blend gains 0.045 over LightGBM on listing data (95 % interval: 0.035 to 0.055).
+- Photo analysis gains 0.014 in the app (95 % interval: 0.007 to 0.020). It only advises which photo to put first.
+- The predicted risks are close to the real rates: 76 % predicted and 73 % real in the highest tenth, 2 % and 2 % in the lowest.
+- The weakest group is pets without a photo: 341 listings, AUC 0.728.
 - Tried and left out: support vector and neural networks on the same vectors. They add 0.001 or less to the blend.
 
 What the order of the pets changes for the money, on random sites of 100 pets with money for 10 (out-of-fold risks):
@@ -62,7 +63,7 @@ What the order of the pets changes for the money, on random sites of 100 pets wi
 | Random | 2.7 |
 | Oldest first | 3.7 |
 | **Model of the app** | **6.4** |
-| Blend | 7.1 |
+| Blend | 7.2 |
 
 The notebook also exports totals, without any listing (`facts.json`). Share of pets still waiting after 100 days:
 

@@ -1,5 +1,7 @@
-from django.contrib import admin
 from django.urls import include, path
-from pets import pages
+from pets import pages, photos
 
-urlpatterns = [path("admin/", admin.site.urls), path("api/", include("pets.urls")), path("", pages.home), path("p/<int:pet_id>/", pages.pet)]
+urlpatterns = [
+    path("api/", include("pets.urls")),
+    path("", pages.home), path("p/<int:pet_id>/", pages.pet), path("photos/<uuid:photo_id>.jpg", photos.show),
+]

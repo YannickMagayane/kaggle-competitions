@@ -1,5 +1,6 @@
 import { type FormEvent, useEffect, useState } from "react";
-import { addNews, getListings, type Listing, setAdopted } from "./api";
+import { addNews, addPhoto, getListings, type Listing, removePhoto, setAdopted } from "./api";
+import { PhotoPicker } from "./PhotoPicker";
 
 /** For a signed-in shelter: writes news and says when a pet has found a home. */
 export function MyListings() {
@@ -33,13 +34,19 @@ export function MyListings() {
     return pet.adopted ? `${pet.name} is waiting again.` : `${pet.name} has found a home. Sponsors will see another pet to help.`;
   });
 
+  const pictures = (change: (old: string[]) => string[]) => setPets((old) => old.map((p) => (p.id === pet.id ? { ...p, pictures: change(p.pictures) } : p)));
+
   return (
     <section className="panel stack">
-      <h2>News for your sponsors</h2>
+      <h2>Your pets</h2>
       <label className="field">Pet<select value={chosen} onChange={(e) => { setChosen(Number(e.target.value)); setMessage(null); }}>
         {pets.map((p) => <option key={p.id} value={p.id}>{p.name}{p.adopted ? " (adopted)" : ""}</option>)}</select></label>
+      <div className="stack tight"><p>Photos of {pet.name}. <a href={`/p/${pet.id}/`}>See its page</a></p>
+        <PhotoPicker key={pet.id} urls={pet.pictures} name={pet.name}
+          onAdd={async (photos) => { for (const photo of photos) { const { url } = await addPhoto(pet.id, photo); pictures((old) => [...old, url]); } }}
+          onRemove={async (url) => { await removePhoto(url); pictures((old) => old.filter((u) => u !== url)); }} /></div>
       <form className="stack" onSubmit={write}>
-        <label className="field">What is new?<textarea name="text" required maxLength={500} rows={3} placeholder="Ate well this week and met a family." /></label>
+        <label className="field">News for its sponsors<textarea name="text" required maxLength={500} rows={3} placeholder="Ate well this week and met a family." /></label>
         <div className="row"><button className="primary" disabled={busy}>Send the news</button>
           <button type="button" disabled={busy} onClick={() => void toggle()}>{pet.adopted ? "Back to waiting" : "Mark as adopted"}</button></div>
       </form>

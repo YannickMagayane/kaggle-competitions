@@ -10,6 +10,8 @@ used: no rescuer identity and no listing history, so the same model works for a 
 """
 import json
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -24,7 +26,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 CATEGORIES = ["Type", "Gender", "MaturitySize", "FurLength", "Vaccinated", "Dewormed", "Sterilized", "Health", "Color1"]
-NUMBERS = ["log_age", "baby", "log_fee", "free", "log_photos", "no_photo", "has_video", "Quantity", "mixed_breed",
+NUMBERS = ["log_listed", "log_age", "baby", "log_fee", "free", "log_photos", "no_photo", "has_video", "Quantity", "mixed_breed",
            "named", "log_words", "n_colors"]
 MORE_CATEGORIES = ["State", "Breed2", "Color2", "Color3"]  # only for the trees: the app's linear model stays small
 # The app's model: only what its form asks. Breeds with fewer than 40 listings count as 0, "other".
@@ -35,6 +37,10 @@ APP_INPUTS = [*CATEGORIES, *APP_NUMBERS, "breed"]
 APP_ONLY = ["Age", "Fee", "Photos", "KnownWords", "breed"]  # already in the other models under another form
 NEVER_RAISE = ["Photos", "KnownWords", "named", "has_video"]  # a more complete listing must never look worse in the app
 FOLDS, SEED = 5, 42
+# The photo network of the app runs on the shelter's own device: the same file is used here, so that both see the same thing.
+SMALL = ("Xenova/clip-vit-base-patch32", "onnx/vision_model_quantized.onnx")
+REVISION = "6b7c523703ae26e39be4b03774966f8571c7f523"
+CLIP_MEAN, CLIP_STD = (0.48145466, 0.4578275, 0.40821073), (0.26862954, 0.26130258, 0.27577711)
 ROUNDS = {"trees": 300, "speed_trees": 250, "cat": 900, "app": 200}  # fixed in advance, no early stopping
 
 
@@ -76,7 +82,7 @@ def mean_per_pet(vectors, owners, n):
 
 
 def photo_vectors(paths, owners, n):
-    """Describes photos with two pretrained networks, DINOv2 and CLIP. They never see the adoption speed."""
+    """Describes photos with pretrained networks, DINOv2 and a large CLIP. They never see the adoption speed."""
     import torch
     from PIL import Image
     from torchvision import transforms
@@ -110,6 +116,39 @@ def photo_vectors(paths, owners, n):
             for name, (model, (mean, std), take) in networks.items():
                 out[name].append(take(model(pixel_values=(batch - mean) / std)).float().cpu().numpy())
     return {name: mean_per_pet(np.concatenate(v), owners, n) for name, v in out.items()}
+
+
+def prepare_small(image):
+    """Shortest side 224, bicubic, middle square. The app does exactly the same in frontend/src/look.ts."""
+    from PIL import Image
+    short = min(image.size)
+    w, h = (max(224, side * 224 // short) for side in image.size)
+    left, top = (w - 224) // 2, (h - 224) // 2
+    image = image.convert("RGB").resize((w, h), Image.Resampling.BICUBIC).crop((left, top, left + 224, top + 224))
+    return ((np.asarray(image, "float32") / 255 - CLIP_MEAN) / CLIP_STD).transpose(2, 0, 1).astype("float32")
+
+
+def cover_vectors(paths, owners, n):
+    """Describes the first photo of each pet with the small network of the app. Pets without a photo get zeros."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    import onnxruntime as ort
+    from huggingface_hub import hf_hub_download
+    from PIL import Image
+
+    def read(path):
+        with Image.open(path) as image:
+            return prepare_small(image)
+
+    run = ort.InferenceSession(hf_hub_download(*SMALL, revision=REVISION), providers=["CPUExecutionProvider"])
+    pets, first = np.unique(owners, return_index=True)
+    out, name = np.zeros((n, 512), "float32"), run.get_inputs()[0].name
+    with ThreadPoolExecutor(4) as pool:
+        for i in range(0, len(pets), 32):
+            batch = np.stack(list(pool.map(read, [paths[j] for j in first[i:i + 32]])))
+            v = run.run(["image_embeds"], {name: batch})[0]
+            out[pets[i:i + 32]] = v / np.linalg.norm(v, axis=1, keepdims=True)
+    return out
 
 
 def text_vectors(texts):
@@ -168,6 +207,9 @@ def features(frame, known=()):
         X[c] = frame[c].astype(int)
     X["Breed1"], X["Description"] = frame["Breed1"].astype(int), text
     X["Age"], X["Fee"], X["Photos"] = (frame[c].astype(float) for c in ("Age", "Fee", "PhotoAmt"))
+    # How many listings the same rescuer has: a shelter can type it. Who the rescuer is stays unknown to the models.
+    X["Listed"] = frame.groupby("RescuerID")["RescuerID"].transform("size").astype(float)
+    X["log_listed"] = np.log1p(X["Listed"])
     known = set(known)
     X["KnownWords"] = text.map(lambda t: len(words_of(t) & known)).astype(float)
     X["breed"] = X["Breed1"].where(X["Breed1"].isin(APP_BREEDS), 0)
@@ -233,15 +275,24 @@ class AppTrees:
 
     def fit(self, X, y):
         import lightgbm as lgb
+        table = self.table(X)
         params = dict(objective="binary", learning_rate=0.07, num_leaves=8, min_data_in_leaf=40, feature_fraction=0.5,
                       bagging_fraction=0.8, bagging_freq=1, lambda_l2=10, cat_smooth=50, verbose=-1, seed=0,
-                      monotone_constraints=[-int(c in NEVER_RAISE) for c in APP_INPUTS])
-        self.model = lgb.train(params, lgb.Dataset(self.table(X), y, categorical_feature=["breed"]), ROUNDS["app"])
+                      monotone_constraints=[-int(c in NEVER_RAISE) for c in table])
+        self.model = lgb.train(params, lgb.Dataset(table, y, categorical_feature=["breed"]), ROUNDS["app"])
         return self
 
     def predict_proba(self, X):
         p = self.model.predict(self.table(X))
         return np.stack([1 - p, p], 1)
+
+
+class AppPhotoTrees(AppTrees):
+    """The app's trees with a summary of the first photo."""
+
+    @staticmethod
+    def table(X):
+        return AppTrees.table(X).join(X[[c for c in X if c.startswith("small_")]])
 
 
 class Dense:
@@ -324,7 +375,11 @@ def evaluate(frame, models=MODELS, vectors=None):
     speed = frame["AdoptionSpeed"].to_numpy(int)
     if vectors:
         models = {**models, "dense": Dense, "trees_deep": Trees, "speed_trees_deep": SpeedTrees}
+        small = {k: v for k, v in vectors.items() if k == "small"}
+        vectors = {k: v for k, v in vectors.items() if k != "small"}
         V = np.hstack(list(vectors.values()))
+        if small:
+            models["app_photo"] = AppPhotoTrees
     out = {m: np.zeros(len(y)) for m in ("constant", "age_rule", *models)}
     for tr, va in StratifiedGroupKFold(FOLDS, shuffle=True, random_state=SEED).split(X, y, frame["RescuerID"]):
         out["constant"][va] = y[tr].mean()
@@ -332,15 +387,16 @@ def evaluate(frame, models=MODELS, vectors=None):
         rates = {a: y[tr][ages[tr] == a].mean() for a in range(3)}
         out["age_rule"][va] = [rates[a] for a in ages[va]]
         deep = X.reset_index(drop=True).join(shorten(vectors, tr)) if vectors else None
+        photo = X.reset_index(drop=True).join(shorten(small, tr)) if vectors and small else None
         for name, make in models.items():
             target = speed if make is SpeedTrees else y
             if make is Dense:
                 out[name][va] = make().fit(V[tr], target[tr]).predict_proba(V[va])[:, 1]
             else:
-                A = deep if name.endswith("_deep") else X
+                A = photo if name == "app_photo" else deep if name.endswith("_deep") else X
                 out[name][va] = make().fit(A.iloc[tr], target[tr]).predict_proba(A.iloc[va])[:, 1]
-    out["mean"] = np.mean([out[m] for m in models if m not in ("linear", "app")], axis=0)
-    out["blend"] = blend([out[m] for m in models if m != "app"], y, frame["RescuerID"])
+    out["mean"] = np.mean([out[m] for m in models if m not in ("linear", "app", "app_photo")], axis=0)
+    out["blend"] = blend([out[m] for m in models if m not in ("app", "app_photo")], y, frame["RescuerID"])
     return y, out
 
 
@@ -352,6 +408,25 @@ def export(frame):
     """
     words = vocabulary(frame)
     X, y = features(frame, words), (frame["AdoptionSpeed"] == 4).to_numpy(int)
+    return {"inputs": APP_INPUTS, "breeds": APP_BREEDS, "words": words, "trees": plain_trees(AppTrees().fit(X, y))}
+
+
+def export_photo(frame, small):
+    """The app's trees with the first photo, and how to shorten the 512 numbers of its network to 24."""
+    X, y = features(frame, vocabulary(frame)).reset_index(drop=True), (frame["AdoptionSpeed"] == 4).to_numpy(int)
+    short = PCA(24, random_state=0).fit(small)
+    mean, axes = short.mean_.round(6), short.components_.round(6)
+    X = X.join(pd.DataFrame((small - mean) @ axes.T, columns=[f"small_{i}" for i in range(24)]))
+    fitted = AppPhotoTrees().fit(X, y)
+    model = {"network": [*SMALL, REVISION], "mean": mean.tolist(), "axes": axes.tolist(), "trees": plain_trees(fitted)}
+    gap = np.abs(score_exported(model, X, AppPhotoTrees) - fitted.predict_proba(X)[:, 1]).max()
+    assert gap < 2e-3, gap
+    return model
+
+
+def plain_trees(fitted):
+    """Fitted trees as plain lists, see export."""
+    names = fitted.model.feature_name()
 
     def walk(node):
         if "leaf_value" in node:
@@ -359,11 +434,10 @@ def export(frame):
         (left, a), (right, b) = walk(node["left_child"]), walk(node["right_child"])
         means = [n[4] if isinstance(n, list) else n for n in (left, right)]
         breeds = node["decision_type"] == "=="
-        limit = [int(v) for v in node["threshold"].split("||")] if breeds else round(node["threshold"], 4)
-        return [APP_INPUTS[node["split_feature"]], limit, left, right, round((means[0] * a + means[1] * b) / (a + b), 5)], a + b
+        limit = [int(v) for v in node["threshold"].split("||")] if breeds else node["threshold"]
+        return [names[node["split_feature"]], limit, left, right, round((means[0] * a + means[1] * b) / (a + b), 5)], a + b
 
-    trees = [walk(t["tree_structure"])[0] for t in AppTrees().fit(X, y).model.dump_model()["tree_info"]]
-    return {"inputs": APP_INPUTS, "breeds": APP_BREEDS, "words": words, "trees": trees}
+    return [walk(t["tree_structure"])[0] for t in fitted.model.dump_model()["tree_info"]]
 
 
 def facts(frame):
@@ -406,7 +480,7 @@ def who_gets_help(frame, y, risks, site=100, funded=10, rounds=2000):
     return {"site": site, "funded": funded, "reach": reach, "groups": groups}
 
 
-def score_exported(model, X):
+def score_exported(model, X, kind=AppTrees):
     """Same computation as the app. Used to check the export."""
     def score(node, row):
         while isinstance(node, list):
@@ -414,7 +488,7 @@ def score_exported(model, X):
             node = node[2] if (value in limit if isinstance(limit, list) else value <= limit) else node[3]
         return node
 
-    z = np.array([sum(score(t, row) for t in model["trees"]) for row in AppTrees.table(X).to_dict("records")])
+    z = np.array([sum(score(t, row) for t in model["trees"]) for row in kind.table(X).to_dict("records")])
     return 1 / (1 + np.exp(-z))
 
 
@@ -423,6 +497,7 @@ def describe(frame, images):
     paths, owners = photo_files(images, frame["PetID"])
     print(f"{len(paths)} photos for {len(np.unique(owners))} of {len(frame)} listings", flush=True)
     vectors = photo_vectors(paths, owners, len(frame))
+    vectors["small"] = cover_vectors(paths, owners, len(frame))
     vectors["text"] = text_vectors((frame["Name"].fillna("") + ". " + frame["Description"].fillna("")).tolist())
     return vectors
 
@@ -430,6 +505,7 @@ def describe(frame, images):
 def main():
     folder = data_folder()
     frame = pd.read_csv(folder / "train/train.csv")
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "onnxruntime==1.23.2"], check=True)
     vectors = describe(frame, folder / "train_images")
     np.savez_compressed("vectors.npz", PetID=frame["PetID"].to_numpy(str), **{k: v.astype("float16") for k, v in vectors.items()})
     y, risks = evaluate(frame, vectors=vectors)
@@ -440,6 +516,8 @@ def main():
     p = risks[best]
     change, low, high = gain(y, risks["trees"], p, frame["RescuerID"])
     print(f"gain over the trees alone: {change:+.4f}, 95 % interval {low:+.4f} to {high:+.4f}")
+    change, low, high = gain(y, risks["app"], risks["app_photo"], frame["RescuerID"])
+    print(f"gain of the photo in the app: {change:+.4f}, 95 % interval {low:+.4f} to {high:+.4f}")
     bins = pd.qcut(p, 10, labels=False, duplicates="drop")
     tenths = [(float(p[bins == b].mean()), float(y[bins == b].mean())) for b in np.unique(bins)]
     print("calibration (predicted/real):", ", ".join(f"{a:.3f}/{b:.3f}" for a, b in tenths))
@@ -453,7 +531,11 @@ def main():
     gap = np.abs(score_exported(model, X) - AppTrees().fit(X, y).predict_proba(X)[:, 1]).max()
     assert gap < 1e-3, gap
     Path("model.json").write_text(json.dumps(model, separators=(",", ":")))
-    Path("metrics.json").write_text(json.dumps({"best": best, "models": table.to_dict("index"), "groups": errors}, indent=1, default=float))
+    Path("photo_model.json").write_text(json.dumps(export_photo(frame, vectors["small"]), separators=(",", ":")))
+    seen = (frame["PhotoAmt"] > 0).to_numpy()
+    photo = {"gain": [change, low, high], **{m: measure(y[seen], risks[m][seen]) for m in ("app", "app_photo")}}
+    print("only listings with a photo:", json.dumps(photo, default=float))
+    Path("metrics.json").write_text(json.dumps({"best": best, "photo": photo, "models": table.to_dict("index"), "groups": errors}, indent=1, default=float))
     money = who_gets_help(frame, y, risks)
     print(f"really waiting among {money['funded']} pets helped out of {money['site']}:")
     print(pd.DataFrame(money["reach"]).T.round(2).to_string())

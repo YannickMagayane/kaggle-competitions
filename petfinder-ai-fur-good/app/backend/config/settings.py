@@ -14,7 +14,7 @@ ALLOWED_HOSTS = ["localhost", "127.0.0.1", *(h for h in os.environ.get("DJANGO_A
 HTTPS = not DEBUG and os.environ.get("DJANGO_HTTPS", "1") == "1"  # 0 only to try the container on your own computer
 
 INSTALLED_APPS = [
-    "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes", "django.contrib.sessions",
+    "django.contrib.auth", "django.contrib.contenttypes", "django.contrib.sessions",
     "django.contrib.messages", "django.contrib.staticfiles", "rest_framework", "pets",
 ]
 MIDDLEWARE = [
@@ -40,6 +40,7 @@ STATIC_ROOT = BASE_DIR / "static"
 FRONTEND = BASE_DIR.parent / "frontend/dist"
 if FRONTEND.is_dir():  # files of the built interface; pets/pages.py serves its index.html
     WHITENOISE_ROOT = FRONTEND
+MEDIA_ROOT = Path(DATABASES["default"]["NAME"]).parent / "photos"  # next to the database: one folder holds all the data
 USE_TZ = True
 TIME_ZONE = "UTC"
 
@@ -55,5 +56,5 @@ REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 13,  # one wide card, then full rows of three
     "NUM_PROXIES": 1,  # limits count the address that the proxy saw, not one that the visitor typed in a header
-    "DEFAULT_THROTTLE_RATES": {"sponsor": "10/min", "login": "5/min", "lookup": "30/min"},
+    "DEFAULT_THROTTLE_RATES": {"sponsor": "10/min", "login": "5/min", "lookup": "30/min", "register": "5/hour", "photo": "30/min"},
 }

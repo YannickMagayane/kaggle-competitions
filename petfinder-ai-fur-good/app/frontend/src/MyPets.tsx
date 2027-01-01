@@ -3,13 +3,13 @@ import { getMine, type Mine } from "./api";
 import { goalReached } from "./goal";
 import { keysIn, privateLink, savedKeys, saveKeys } from "./mine";
 import { News } from "./News";
-import { Portrait } from "./Portrait";
+import { Picture } from "./Picture";
 
 function Sponsored({ mine: { pet, amount, monthly, next } }: { mine: Mine }) {
   const ended = pet.adopted || goalReached(pet);
   return (
     <li className="panel mine">
-      <div className={`portrait tone${pet.color % 4}`}><Portrait {...pet} /></div>
+      <Picture pet={pet} />
       <div className="stack tight">
         <h2><a href={`/p/${pet.id}/`}>{pet.name}</a></h2>
         <p className="meta">You gave RM {amount}{monthly ? " a month" : ""} for: {pet.need.toLowerCase()}. RM {Math.min(pet.raised, pet.goal)} of {pet.goal} raised.</p>

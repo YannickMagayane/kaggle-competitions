@@ -6,6 +6,7 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import Q, Sum
 from django.db.models.functions import Coalesce
+from django.utils import timezone
 
 from .risk import OTHER, risk
 
@@ -70,6 +71,8 @@ class Shelter(models.Model):
     owner = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="shelter")
     name = models.CharField(max_length=80)
     city = models.CharField(max_length=60)
+    active = models.BooleanField(default=True, help_text="False: suspended by a manager. Its pets are hidden and it cannot publish")
+    created = models.DateTimeField(default=timezone.now, editable=False)
 
     def __str__(self):
         return self.name
@@ -79,6 +82,16 @@ MIN_PAYMENT = 5  # ringgit
 
 
 class PetQuerySet(models.QuerySet):
+    def public(self):
+        """Pets that everyone may see and sponsor."""
+        return self.filter(shelter__active=True)
+
+    def visible_to(self, user):
+        """Public pets, and a shelter's own even when it is suspended; managers see all."""
+        if user.is_staff:
+            return self
+        return self.filter(Q(shelter__active=True) | Q(shelter__owner=user)) if user.is_authenticated else self.public()
+
     def with_raised(self):
         """Adds the total of the payments to each pet."""
         return self.annotate(raised=Coalesce(Sum("sponsorships__amount"), 0)).order_by("-risk", "id")  # a sum drops the default order
@@ -126,6 +139,21 @@ class Pet(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class Photo(models.Model):
+    """A photo of a pet, checked and written again by pets/photos.py. The file is named after the id."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    pet = models.ForeignKey(Pet, on_delete=models.CASCADE, related_name="pictures")
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created", "id"]
+
+    @property
+    def url(self):
+        return f"/photos/{self.pk}.jpg"
 
 
 class Update(models.Model):

@@ -17,7 +17,7 @@ export const BREEDS: Record<string, Record<string, string>> = breeds;
 export const MIXED = 307;
 
 /** A split is [input, limit, left, right, mean score of the listings that reach it]. A leaf is its score. */
-type Node = number | [string, number | number[], Node, Node, number];
+export type Node = number | [string, number | number[], Node, Node, number];
 const TREES = model.trees as unknown as Node[];
 const mean = (node: Node) => (typeof node === "number" ? node : node[4]);
 
@@ -33,10 +33,10 @@ function inputs(pet: Facts): Record<string, number> {
 }
 
 /** Follows every tree. visit gets each input met on the way, and how much it moved the score. */
-function score(pet: Facts, visit?: (input: string, change: number) => void, instead: Record<string, number> = {}): number {
+function score(pet: Facts, visit?: (input: string, change: number) => void, instead: Record<string, number> = {}, trees = TREES): number {
   const values = { ...inputs(pet), ...instead };
   let total = 0;
-  for (let node of TREES) {
+  for (let node of trees) {
     while (typeof node !== "number") {
       const [input, limit, left, right, before] = node;
       node = (Array.isArray(limit) ? limit.includes(values[input]) : values[input] <= limit) ? left : right;
@@ -56,6 +56,9 @@ function parts(pet: Facts) {
 
 /** Probability, from 0 to 1, that the pet still waits after 100 days. instead: inputs to replace, to try a change. */
 export const risk = (pet: Facts, instead?: Record<string, number>) => 1 / (1 + Math.exp(-score(pet, undefined, instead)));
+
+/** The same with other trees, which also read what the photo shows (see look.ts). */
+export const riskWith = (trees: Node[], pet: Facts, more: Record<string, number>) => 1 / (1 + Math.exp(-score(pet, undefined, more, trees)));
 
 const COATS = ["", "Black", "Brown", "Golden", "Yellow", "Cream", "Gray", "White"];
 const SIZES = ["", "Small", "Medium", "Large", "Extra large"];

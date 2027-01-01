@@ -1,6 +1,6 @@
 import type { Pet } from "./api";
 import { goalReached } from "./goal";
-import { Portrait } from "./Portrait";
+import { Picture } from "./Picture";
 import { BREEDS, reasons } from "./risk";
 
 const age = (m: number) => (m < 12 ? `${m} ${m === 1 ? "month" : "months"}` : `${Math.floor(m / 12)} ${m < 24 ? "year" : "years"}`);
@@ -12,7 +12,7 @@ export function PetCard({ pet, onSponsor, title: Title = "h3" }: { pet: Pet; onS
   const name = pet.name.trim() || "No name yet";
   return (
     <article className="card">
-      <div className={`portrait tone${pet.color % 4}`}><Portrait {...pet} /></div>
+      <Picture pet={pet} />
       <div className="body">
         <Title>{pet.id && Title === "h3" ? <a href={`/p/${pet.id}/`}>{name}</a> : name}</Title>
         <p className="meta">{BREEDS[pet.species][pet.breed] ?? "Other breed"} {pet.species === 1 ? "dog" : "cat"}, {age(pet.age_months)}, {pet.city}</p>

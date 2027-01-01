@@ -1,19 +1,31 @@
 """The API. See docs/api.md."""
-from django.contrib.auth import authenticate, login, logout
-from django.db import transaction
+from django.contrib.auth import authenticate, get_user_model, login, logout
+from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
 from rest_framework import generics, serializers, status
-from rest_framework.decorators import api_view, permission_classes, throttle_classes
+from rest_framework.decorators import api_view, parser_classes, permission_classes, throttle_classes
 from rest_framework.exceptions import PermissionDenied
+from rest_framework.parsers import MultiPartParser
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 
+from . import photos
 from .groups import GROUPS, in_need, pay
-from .models import MIN_PAYMENT, Pet, Pledge, Species, Sponsorship
-from .serializers import KeysSerializer, PetPageSerializer, PetSerializer, PledgeSerializer, SponsorshipSerializer, UpdateSerializer
+from .models import MIN_PAYMENT, Pet, Photo, Pledge, Shelter, Species, Sponsorship
+from .serializers import (
+    KeysSerializer,
+    PetPageSerializer,
+    PetSerializer,
+    PledgeSerializer,
+    RegisterSerializer,
+    SponsorshipSerializer,
+    UpdateSerializer,
+)
+
+MOST_PETS = 50  # per shelter
 
 
 class SponsorThrottle(ScopedRateThrottle):
@@ -40,13 +52,39 @@ class LoginThrottle(ScopedRateThrottle):
         return super().allow_request(request, view)
 
 
+class ActiveShelter(IsAuthenticated):
+    """A signed-in account whose shelter is not suspended."""
+
+    message = "This shelter is suspended."
+
+    def has_permission(self, request, view):
+        shelter = getattr(request.user, "shelter", None)
+        return super().has_permission(request, view) and (shelter is None or shelter.active)
+
+
+class RegisterThrottle(ScopedRateThrottle):
+    """Limits new accounts per address."""
+
+    def allow_request(self, request, view):
+        view.throttle_scope = "register"
+        return super().allow_request(request, view)
+
+
+class PhotoThrottle(ScopedRateThrottle):
+    """Limits photos per address."""
+
+    def allow_request(self, request, view):
+        view.throttle_scope = "photo"
+        return super().allow_request(request, view)
+
+
 class PetList(generics.ListCreateAPIView):
     """Pets still waiting, highest risk first. Only a shelter can add one; the server computes the risk itself."""
 
     serializer_class = PetSerializer
 
     def get_queryset(self):
-        pets = Pet.objects.filter(adopted=False).select_related("shelter").with_raised()
+        pets = Pet.objects.public().filter(adopted=False).select_related("shelter").prefetch_related("pictures").with_raised()
         species = self.request.query_params.get("species")
         if species is not None:
             if species not in {str(s.value) for s in Species}:
@@ -58,6 +96,10 @@ class PetList(generics.ListCreateAPIView):
         shelter = getattr(self.request.user, "shelter", None)
         if shelter is None:
             raise PermissionDenied("This account has no shelter.")
+        if not shelter.active:
+            raise PermissionDenied(ActiveShelter.message)
+        if shelter.pets.count() >= MOST_PETS:
+            raise PermissionDenied("This account has reached its number of pets.")
         serializer.save(shelter=shelter)
 
 
@@ -71,7 +113,7 @@ def sponsor(request, pet_id):
     data = {k: v for k, v in form.validated_data.items() if k != "website"}
     pets = Pet.objects.with_raised()
     with transaction.atomic():
-        pet = generics.get_object_or_404(Pet.objects.select_for_update(), pk=pet_id)
+        pet = generics.get_object_or_404(Pet.objects.public().select_for_update(), pk=pet_id)
         past = Sponsorship.objects.filter(key=data["key"]).first()
         if past and (past.pet_id, past.amount) != (pet.pk, data["amount"]):
             return Response({"detail": "This payment key was already used."}, status=status.HTTP_409_CONFLICT)
@@ -94,7 +136,10 @@ class PetPage(generics.RetrieveAPIView):
     """One pet with its news. An adopted pet keeps its page, so that shared links still work."""
 
     serializer_class = PetPageSerializer
-    queryset = Pet.objects.with_raised().select_related("shelter").prefetch_related("updates")
+    queryset = Pet.objects.with_raised().select_related("shelter").prefetch_related("updates", "pictures")
+
+    def get_queryset(self):
+        return super().get_queryset().visible_to(self.request.user)
 
 
 @api_view(["POST"])
@@ -154,11 +199,31 @@ def pledge(request):
 @permission_classes([IsAuthenticated])
 def shelter_pets(request):
     """The pets of the signed-in shelter, newest first, adopted ones included."""
-    return Response(list(Pet.objects.filter(shelter__owner=request.user).order_by("-id").values("id", "name", "adopted")[:200]))
+    pets = Pet.objects.filter(shelter__owner=request.user).order_by("-id").prefetch_related("pictures")[:500]
+    return Response([{"id": p.pk, "name": p.name, "adopted": p.adopted, "pictures": [f.url for f in p.pictures.all()]} for p in pets])
 
 
 @api_view(["POST"])
+@permission_classes([ActiveShelter])
+@throttle_classes([PhotoThrottle])
+@parser_classes([MultiPartParser])
+def add_photo(request, pet_id):
+    """One photo of a pet, from its own shelter only."""
+    pet = generics.get_object_or_404(Pet, pk=pet_id, shelter__owner=request.user)
+    if int(request.META.get("CONTENT_LENGTH") or 0) > photos.MAX_BYTES + 10_000:  # before the body is read
+        return Response({"detail": "Send one photo of 4 MB at most."}, status=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE)
+    return Response({"url": photos.add(pet.pk, request.FILES.get("photo")).url}, status=status.HTTP_201_CREATED)
+
+
+@api_view(["DELETE"])
 @permission_classes([IsAuthenticated])
+def remove_photo(request, photo_id):
+    photos.remove(generics.get_object_or_404(Photo.objects.select_related("pet"), pk=photo_id, pet__shelter__owner=request.user))
+    return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+@api_view(["POST"])
+@permission_classes([ActiveShelter])
 def add_update(request, pet_id):
     """News about a pet, from its own shelter only."""
     pet = generics.get_object_or_404(Pet, pk=pet_id, shelter__owner=request.user)
@@ -186,7 +251,8 @@ def set_adopted(request, pet_id):
 def who(user):
     """The shelter of this user, or null."""
     shelter = getattr(user, "shelter", None) if user.is_authenticated else None
-    return {"shelter": shelter.name if shelter else None}
+    return {"shelter": shelter.name if shelter else None, "city": shelter.city if shelter else None, "active": bool(shelter and shelter.active),
+            "manager": user.is_staff}
 
 
 @ensure_csrf_cookie
@@ -210,6 +276,9 @@ class SignIn(generics.GenericAPIView):
         username = serializers.CharField(max_length=150)
         password = serializers.CharField(max_length=128, trim_whitespace=False)
 
+        def validate_username(self, value):
+            return value.lower() if "@" in value else value  # emails are kept in small letters
+
     serializer_class = Form
 
     def post(self, request):
@@ -217,6 +286,28 @@ class SignIn(generics.GenericAPIView):
         form.is_valid(raise_exception=True)
         user = authenticate(request, **form.validated_data)
         if user is None:
-            return Response({"detail": "Wrong name or password."}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({"detail": "Wrong email or password."}, status=status.HTTP_400_BAD_REQUEST)
         login(request, user)
         return Response(who(user))
+
+
+@method_decorator(csrf_protect, name="dispatch")
+class Register(generics.GenericAPIView):
+    """Creates a shelter account and opens its session."""
+
+    permission_classes = [AllowAny]
+    throttle_classes = [RegisterThrottle]
+    serializer_class = RegisterSerializer
+
+    def post(self, request):
+        form = self.get_serializer(data=request.data)
+        form.is_valid(raise_exception=True)
+        data = form.validated_data
+        try:
+            with transaction.atomic():
+                user = get_user_model().objects.create_user(username=data["email"], email=data["email"], password=data["password"])
+                Shelter.objects.create(owner=user, name=data["shelter"], city=data["city"])
+        except IntegrityError:  # the same email, sent twice at the same moment
+            return Response({"email": ["An account already uses this email."]}, status=status.HTTP_400_BAD_REQUEST)
+        login(request, user)
+        return Response(who(user), status=status.HTTP_201_CREATED)

@@ -48,7 +48,7 @@ class ApiTests(TestCase):
         self.assertEqual(self.client.get("/api/pets/?species=x").status_code, 400)
 
     def test_a_page_of_pets_needs_few_queries(self):
-        with self.assertNumQueries(2):
+        with self.assertNumQueries(3):
             self.client.get("/api/pets/")
 
     def test_a_retry_never_pays_twice(self):
@@ -110,7 +110,7 @@ class ApiTests(TestCase):
         bad = strict.post("/api/session/login/", {**body, "password": "no"}, format="json", HTTP_X_CSRFTOKEN=token)
         good = strict.post("/api/session/login/", body, format="json", HTTP_X_CSRFTOKEN=token)
         self.assertEqual((bad.status_code, good.status_code), (400, 200))
-        self.assertEqual(strict.get("/api/session/").json(), {"shelter": "Happy Paws (demo)"})
+        self.assertEqual(strict.get("/api/session/").json(), {"shelter": "Happy Paws (demo)", "city": "Ipoh", "active": True, "manager": False})
 
     def test_risks_follow_a_new_model(self):
         before = self.pet.risk

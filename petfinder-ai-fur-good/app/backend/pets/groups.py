@@ -15,7 +15,7 @@ GROUPS = {  # the notebook measures the same groups on past listings
 
 def in_need(**facts):
     """Pets still waiting whose goal is not reached, highest risk first."""
-    return Pet.objects.filter(adopted=False, **facts).with_raised().filter(raised__lt=F("goal")).select_related("shelter")
+    return Pet.objects.public().filter(adopted=False, **facts).with_raised().filter(raised__lt=F("goal")).select_related("shelter").prefetch_related("pictures")
 
 
 def share(pets, amount):

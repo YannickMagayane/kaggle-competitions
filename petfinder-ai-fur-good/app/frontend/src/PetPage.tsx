@@ -16,11 +16,14 @@ export function PetPage({ id }: { id: number }) {
   return (
     <main>
       <div className="split page">
-        <div className="alone"><PetCard pet={pet} onSponsor={pet.adopted ? undefined : () => setOpen(true)} title="h1" /></div>
+        <div className="alone"><PetCard pet={pet} onSponsor={pet.adopted || !pet.public ? undefined : () => setOpen(true)} title="h1" /></div>
         <div className="stack">
+          {pet.pictures.length > 1 && <section className="panel stack tight"><h2>More photos</h2>
+            <ul className="gallery">{pet.pictures.slice(1).map((url, i) => <li key={url}><a href={url}><img src={url} alt={`${pet.name}, photo ${i + 2}`} loading="lazy" /></a></li>)}</ul></section>}
+          {!pet.public && <p className="notice">This shelter is suspended: visitors do not see this page.</p>}
           {pet.adopted && <section className="panel stack tight"><h2>{pet.name} has found a home</h2><p>Other pets are still waiting. <a href="/#pets">See who needs help first</a></p></section>}
           <section className="panel stack tight"><h2>News from {pet.shelter}</h2><News items={pet.updates} /></section>
-          {!pet.adopted && <section className="panel stack tight"><h2>Help without paying</h2><p>Each person who sees {pet.name} is a chance to find a home.</p>
+          {!pet.adopted && pet.public && <section className="panel stack tight"><h2>Help without paying</h2><p>Each person who sees {pet.name} is a chance to find a home.</p>
             <Share url={`${location.origin}/p/${pet.id}/`} text={`${pet.name} is waiting for a home in ${pet.city}.`} /></section>}
         </div>
       </div>

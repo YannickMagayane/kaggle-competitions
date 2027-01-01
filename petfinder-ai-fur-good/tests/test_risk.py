@@ -29,7 +29,7 @@ def listings():
 
 
 def test_features_ignore_the_answer_and_the_rescuer(listings):
-    other = listings.assign(AdoptionSpeed=0, RescuerID="x")
+    other = listings.assign(AdoptionSpeed=0, RescuerID="x" + listings["RescuerID"])  # only how many pets a rescuer lists may count
     pd.testing.assert_frame_equal(r.features(listings), r.features(other))
     assert not r.features(listings).isna().any().any()
 
@@ -87,6 +87,16 @@ def test_useful_vectors_improve_the_risk(listings):
     assert scores["trees_deep"] > scores["trees"] and scores["dense"] > 0.7
 
 
+def test_the_small_photo_network_only_feeds_the_app_model(listings):
+    y = (listings["AdoptionSpeed"] == 4).to_numpy(int)
+    V = np.random.default_rng(1).normal(size=(len(y), 8))
+    models = {"trees": r.Trees, "app": r.AppTrees}
+    _, without = r.evaluate(listings, models, {"photo": V})
+    _, risks = r.evaluate(listings, models, {"photo": V, "small": V + y[:, None] * 0.5})
+    np.testing.assert_allclose(risks["blend"], without["blend"])
+    assert r.measure(y, risks["app_photo"])["auc"] > r.measure(y, risks["app"])["auc"]
+
+
 def test_the_exported_model_gives_the_same_risk(listings):
     X, y = r.features(listings, r.vocabulary(listings)), (listings["AdoptionSpeed"] == 4).to_numpy(int)
     expected = r.AppTrees().fit(X, y).predict_proba(X)[:, 1]
@@ -127,3 +137,21 @@ def test_only_real_different_words_count(listings):
     frame["Description"] = ["gentle dog"] * (len(frame) - 2) + ["dog DOG dog zzzz qqqq", "zzzz"]
     assert r.vocabulary(frame) == ["dog", "gentle"]
     assert r.features(frame, r.vocabulary(frame))["KnownWords"].tolist()[-3:] == [2, 1, 0]
+
+
+def test_listed_counts_the_pets_of_the_same_rescuer(listings):
+    frame = listings.head(3).assign(RescuerID=["a", "b", "a"])
+    assert r.features(frame)["Listed"].tolist() == [2, 1, 2]
+
+
+def test_the_exported_photo_model_gives_the_same_risk(listings):
+    small = np.random.default_rng(0).normal(size=(len(listings), 64)).astype("float32")
+    model = r.export_photo(listings, small)  # checks the gap itself
+    assert (len(model["mean"]), len(model["axes"]), len(model["axes"][0]), len(model["trees"])) == (64, 24, 64, r.ROUNDS["app"])
+
+
+def test_photos_become_a_normalised_square():
+    from PIL import Image
+    for size in ((500, 333), (224, 900), (100, 100)):
+        x = r.prepare_small(Image.new("RGB", size, "white"))
+        assert x.shape == (3, 224, 224) and np.allclose(x[0], (1 - r.CLIP_MEAN[0]) / r.CLIP_STD[0], atol=1e-5)

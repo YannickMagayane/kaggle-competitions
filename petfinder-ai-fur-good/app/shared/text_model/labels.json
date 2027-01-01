@@ -1,0 +1,1679 @@
+{
+ "topics": [
+  "character",
+  "people",
+  "animals",
+  "care",
+  "habits",
+  "home",
+  "story",
+  "warn_health",
+  "warn_behaviour"
+ ],
+ "keywords": {
+  "character": "friendly|playful|gentle|sweet|calm|loving|loyal|affection|active|cute|quiet|cuddl|smart",
+  "people": "kid|child|famil|baby|babies",
+  "animals": "other (dog|cat|pet|animal)s?",
+  "care": "vaccin|deworm|healthy|neuter|spay|vet\\b|fleas?",
+  "habits": "train|litter|obedien|leash|behaved",
+  "home": "home|owner|adopter|garden|famil",
+  "story": "rescue|found|abandon|stray|street|dump|previous",
+  "warn_health": "sick|injur|blind|skin|limp|wound|disease|broken",
+  "warn_behaviour": "bite|aggress|scared|shy|timid|fierce|afraid|not good"
+ },
+ "written": {
+  "character": [
+   "He is calm and affectionate.",
+   "A playful kitten full of energy.",
+   "She is gentle and sweet with everyone.",
+   "Milo is curious, clever and a bit silly.",
+   "She loves cuddles and follows you around.",
+   "A lazy boy who enjoys naps in the sun.",
+   "He is quiet and easygoing.",
+   "Very active, always ready to run and play fetch.",
+   "She is loyal and protective of her family.",
+   "He adores attention and belly rubs.",
+   "An independent cat who likes her own space.",
+   "She purrs as soon as you touch her.",
+   "He is cheerful and wags his tail all day.",
+   "A friendly and smart dog.",
+   "She is shy at first, then very loving.",
+   "He is timid but sweet.",
+   "A confident little cat who explores everything.",
+   "She is the most lovable puppy.",
+   "Such a clown, he makes us laugh every day.",
+   "He likes to climb and chase toys.",
+   "Her temperament is wonderful.",
+   "He is a clingy cat who wants to sit on your lap."
+  ],
+  "people": [
+   "He is great with children.",
+   "She loves kids.",
+   "Good with babies and toddlers.",
+   "He plays gently with our young son.",
+   "Perfect for a family with children.",
+   "She is patient with little ones.",
+   "Our kids adore her and she adores them.",
+   "He grew up with two small girls.",
+   "Safe around children of all ages.",
+   "He is happy to meet strangers and children.",
+   "She is used to toddlers pulling her ears.",
+   "Suitable for the elderly and for young families.",
+   "He lets the children hug him.",
+   "She enjoys playing with my daughter."
+  ],
+  "animals": [
+   "He gets along with other dogs.",
+   "She is fine with cats.",
+   "Lives happily with two other dogs.",
+   "Good with other pets.",
+   "He plays well with our rabbit and our cat.",
+   "She is friendly to every dog we meet.",
+   "She grew up with cats.",
+   "He shares his bowl with other cats.",
+   "Used to living with other animals.",
+   "He loves the company of other puppies.",
+   "She is best friends with our old dog.",
+   "They get on well with each other and with our other pets.",
+   "He accepts new cats easily.",
+   "No problem with other animals at home."
+  ],
+  "care": [
+   "He is vaccinated and dewormed.",
+   "She has been spayed.",
+   "Neutered last month.",
+   "First vaccination done, second one next week.",
+   "The vet checked her and she is healthy.",
+   "Free of fleas and ticks.",
+   "His vaccination card is up to date.",
+   "She had her deworming and flea treatment.",
+   "In good health, with no known illness.",
+   "He is sterilised and microchipped.",
+   "All shots are complete.",
+   "The doctor says he is in perfect condition.",
+   "She will be vaccinated before adoption.",
+   "Not yet neutered.",
+   "He has not been vaccinated yet.",
+   "She has fully recovered and is healthy.",
+   "He eats well and the vet found nothing wrong.",
+   "Blood test negative, treated against parasites."
+  ],
+  "habits": [
+   "He is toilet trained.",
+   "She uses the litter box.",
+   "Litter trained since the first day.",
+   "He walks well on a leash.",
+   "She knows how to sit and give paw.",
+   "Obedient and well behaved.",
+   "He sleeps through the night.",
+   "She eats dry food and some wet food.",
+   "He can stay alone at home for a few hours.",
+   "She does not scratch the furniture.",
+   "He comes when you call his name.",
+   "House trained, never makes a mess.",
+   "She has good manners.",
+   "He is used to living indoors.",
+   "Already weaned and eating kibble.",
+   "He barks only when someone comes to the gate.",
+   "Trained to pee outside."
+  ],
+  "home": [
+   "Looking for a calm family with a garden.",
+   "She needs an owner with time and patience.",
+   "He would suit an apartment.",
+   "We want an adopter who keeps her indoors.",
+   "A house with a fence is best.",
+   "She should be the only cat at home.",
+   "Looking for a loving and responsible owner.",
+   "He needs someone who can walk him every day.",
+   "The adopter must agree to neuter him.",
+   "They must be adopted together.",
+   "A quiet home without small children is preferred.",
+   "We hope a dog lover will give him a forever home.",
+   "She deserves a family who will never leave her.",
+   "Please do not keep him in a cage.",
+   "He needs space to run.",
+   "Only serious adopters who will care for her for life."
+  ],
+  "story": [
+   "I found him under a car last week.",
+   "She was rescued from the street.",
+   "Abandoned by his previous owner.",
+   "We saved her from a drain.",
+   "He was left in a box near the market.",
+   "Her owner moved to another country.",
+   "She was born in my garden.",
+   "He followed me home one night.",
+   "A neighbour dumped the puppies.",
+   "We have fostered her since March.",
+   "He came from a shelter that closed.",
+   "The mother was hit by a car, so I raised the kittens.",
+   "She used to live in a parking lot.",
+   "He was a stray at my office.",
+   "I took him in because nobody fed him.",
+   "She wandered near a restaurant for months.",
+   "I have to give him up because I am moving."
+  ],
+  "warn_health": [
+   "He has a skin infection.",
+   "She is blind in one eye.",
+   "He limps because of an old fracture.",
+   "She is sick and needs medicine every day.",
+   "He is injured and still under treatment.",
+   "She has lost a leg.",
+   "He suffers from kidney disease.",
+   "She has mange and is losing her fur.",
+   "He was hit by a car and his leg is broken.",
+   "The wound on her back is infected.",
+   "He has an allergy and scratches a lot.",
+   "She is weak and very thin.",
+   "He tested positive for a virus.",
+   "She cannot walk well.",
+   "His ear is swollen and painful.",
+   "He needs surgery soon.",
+   "She is deaf."
+  ],
+  "warn_behaviour": [
+   "He bites.",
+   "She attacks other dogs.",
+   "He is aggressive with strangers.",
+   "Not good with children.",
+   "She does not like other cats.",
+   "He growls when someone takes his food.",
+   "She scratches when you touch her.",
+   "He is afraid of people and hides.",
+   "She has trust issues and needs time.",
+   "He fights with male dogs.",
+   "She is scared of loud noises and men.",
+   "He hates cats.",
+   "Not suitable for homes with babies.",
+   "He destroys shoes when he is alone.",
+   "She barks all night long.",
+   "He is fierce and hard to handle.",
+   "She runs away when people come near.",
+   "He snaps at kids.",
+   "She is very fearful in new places."
+  ],
+  "none": [
+   "Please call me if you are interested.",
+   "Send a message on WhatsApp.",
+   "Adoption fee applies.",
+   "Located in Petaling Jaya.",
+   "Thank you for reading.",
+   "He is two months old.",
+   "Brown and white female.",
+   "Photos were taken yesterday.",
+   "Only the male is left.",
+   "Contact me by email for details.",
+   "Can be picked up this weekend.",
+   "Serious enquiries only.",
+   "She has beautiful green eyes.",
+   "His fur is long and golden.",
+   "Small size, short tail.",
+   "First come, first served.",
+   "The mother had five kittens.",
+   "Please share this post.",
+   "Delivery can be arranged.",
+   "Hello everyone!",
+   "I will ask a few questions before.",
+   "They are three brothers.",
+   "He looks like a little bear.",
+   "Meet Luna!"
+  ]
+ },
+ "mixed": [
+  [
+   "He does not bite.",
+   [
+    "character"
+   ]
+  ],
+  [
+   "She never bites and is not aggressive.",
+   [
+    "character"
+   ]
+  ],
+  [
+   "He has never been sick.",
+   [
+    "care"
+   ]
+  ],
+  [
+   "No skin problems, no fleas.",
+   [
+    "care"
+   ]
+  ],
+  [
+   "He is not afraid of children.",
+   [
+    "people"
+   ]
+  ],
+  [
+   "She is not aggressive with other dogs.",
+   [
+    "animals"
+   ]
+  ],
+  [
+   "He does not get along with other dogs.",
+   [
+    "warn_behaviour"
+   ]
+  ],
+  [
+   "She is not friendly with cats.",
+   [
+    "warn_behaviour"
+   ]
+  ],
+  [
+   "He does not like kids.",
+   [
+    "warn_behaviour"
+   ]
+  ],
+  [
+   "Her wound has healed completely.",
+   [
+    "care"
+   ]
+  ],
+  [
+   "He was sick before but he is healthy now.",
+   [
+    "care"
+   ]
+  ],
+  [
+   "She is not healthy.",
+   [
+    "warn_health"
+   ]
+  ],
+  [
+   "He is not calm and not gentle.",
+   [
+    "warn_behaviour"
+   ]
+  ],
+  [
+   "She recovered from her injury.",
+   [
+    "care"
+   ]
+  ],
+  [
+   "He is good with adults but not with children.",
+   [
+    "warn_behaviour"
+   ]
+  ],
+  [
+   "Gentle but scared of strangers.",
+   [
+    "character",
+    "warn_behaviour"
+   ]
+  ],
+  [
+   "Shy with new people, then she trusts you.",
+   [
+    "character",
+    "warn_behaviour"
+   ]
+  ],
+  [
+   "He hates children and fights with other dogs.",
+   [
+    "warn_behaviour"
+   ]
+  ],
+  [
+   "He loves children and other dogs.",
+   [
+    "people",
+    "animals"
+   ]
+  ],
+  [
+   "Playful, good with kids and cats.",
+   [
+    "character",
+    "people",
+    "animals"
+   ]
+  ],
+  [
+   "Vaccinated, litter trained and very sweet.",
+   [
+    "care",
+    "habits",
+    "character"
+   ]
+  ],
+  [
+   "Rescued from the street, now healthy and vaccinated.",
+   [
+    "story",
+    "care"
+   ]
+  ],
+  [
+   "I found her with an injured leg.",
+   [
+    "story",
+    "warn_health"
+   ]
+  ],
+  [
+   "I found him with a skin disease.",
+   [
+    "story",
+    "warn_health"
+   ]
+  ]
+ ],
+ "train_labels": {
+  "2": [
+   "home"
+  ],
+  "3": [
+   "home"
+  ],
+  "4": [
+   "story"
+  ],
+  "6": [
+   "care"
+  ],
+  "7": [
+   "warn_health"
+  ],
+  "9": [
+   "habits"
+  ],
+  "10": [
+   "story"
+  ],
+  "11": [
+   "character"
+  ],
+  "12": [
+   "character"
+  ],
+  "15": [
+   "home"
+  ],
+  "17": [
+   "home"
+  ],
+  "18": [
+   "character"
+  ],
+  "23": [
+   "character"
+  ],
+  "24": [
+   "character"
+  ],
+  "25": [
+   "habits"
+  ],
+  "27": [
+   "home"
+  ],
+  "28": [
+   "home"
+  ],
+  "29": [
+   "story"
+  ],
+  "30": [
+   "habits"
+  ],
+  "32": [
+   "story"
+  ],
+  "35": [
+   "character",
+   "warn_behaviour",
+   "habits"
+  ],
+  "36": [
+   "story"
+  ],
+  "37": [
+   "care",
+   "character"
+  ],
+  "39": [
+   "habits",
+   "character"
+  ],
+  "40": [
+   "story"
+  ],
+  "41": [
+   "home"
+  ],
+  "43": [
+   "home"
+  ],
+  "45": [
+   "home"
+  ],
+  "46": [
+   "home"
+  ],
+  "50": [
+   "home"
+  ],
+  "51": [
+   "character"
+  ],
+  "54": [
+   "character"
+  ],
+  "55": [
+   "care",
+   "character"
+  ],
+  "56": [
+   "story"
+  ],
+  "57": [
+   "character"
+  ],
+  "59": [
+   "animals",
+   "character"
+  ],
+  "60": [
+   "home"
+  ],
+  "62": [
+   "care"
+  ],
+  "63": [
+   "story",
+   "home"
+  ],
+  "64": [
+   "home",
+   "animals"
+  ],
+  "65": [
+   "story"
+  ],
+  "66": [
+   "habits"
+  ],
+  "67": [
+   "story"
+  ],
+  "68": [
+   "warn_health",
+   "care"
+  ],
+  "69": [
+   "habits"
+  ],
+  "70": [
+   "home"
+  ],
+  "71": [
+   "story",
+   "home"
+  ],
+  "72": [
+   "story"
+  ],
+  "74": [
+   "story"
+  ],
+  "75": [
+   "people",
+   "warn_behaviour",
+   "home"
+  ],
+  "76": [
+   "home",
+   "character"
+  ],
+  "77": [
+   "care",
+   "character"
+  ],
+  "78": [
+   "character"
+  ],
+  "79": [
+   "home"
+  ],
+  "81": [
+   "character"
+  ],
+  "82": [
+   "home"
+  ],
+  "83": [
+   "home"
+  ],
+  "84": [
+   "home"
+  ],
+  "85": [
+   "people",
+   "home"
+  ],
+  "86": [
+   "character"
+  ],
+  "87": [
+   "story"
+  ],
+  "88": [
+   "story"
+  ],
+  "89": [
+   "character"
+  ],
+  "90": [
+   "character",
+   "home"
+  ],
+  "91": [
+   "home"
+  ],
+  "92": [
+   "home"
+  ],
+  "94": [
+   "home",
+   "warn_behaviour"
+  ],
+  "95": [
+   "home"
+  ],
+  "96": [
+   "story"
+  ],
+  "97": [
+   "home"
+  ],
+  "98": [
+   "habits"
+  ],
+  "99": [
+   "story"
+  ],
+  "100": [
+   "home"
+  ],
+  "101": [
+   "home"
+  ],
+  "102": [
+   "character",
+   "people"
+  ],
+  "103": [
+   "character"
+  ],
+  "104": [
+   "story"
+  ],
+  "105": [
+   "people",
+   "animals"
+  ],
+  "106": [
+   "people"
+  ],
+  "107": [
+   "character",
+   "people"
+  ],
+  "108": [
+   "home"
+  ],
+  "109": [
+   "warn_behaviour",
+   "story"
+  ],
+  "110": [
+   "animals"
+  ],
+  "111": [
+   "home"
+  ],
+  "112": [
+   "animals"
+  ],
+  "113": [
+   "animals"
+  ],
+  "114": [
+   "people",
+   "animals"
+  ],
+  "115": [
+   "animals"
+  ],
+  "116": [
+   "animals"
+  ],
+  "117": [
+   "story"
+  ],
+  "118": [
+   "animals"
+  ],
+  "119": [
+   "animals"
+  ],
+  "120": [
+   "animals"
+  ],
+  "121": [
+   "animals"
+  ],
+  "123": [
+   "animals"
+  ],
+  "124": [
+   "character",
+   "animals"
+  ],
+  "125": [
+   "people",
+   "animals"
+  ],
+  "126": [
+   "warn_behaviour"
+  ],
+  "128": [
+   "animals"
+  ],
+  "129": [
+   "animals"
+  ],
+  "130": [
+   "home"
+  ],
+  "131": [
+   "character",
+   "animals"
+  ],
+  "132": [
+   "animals"
+  ],
+  "134": [
+   "story"
+  ],
+  "136": [
+   "warn_behaviour",
+   "story"
+  ],
+  "137": [
+   "animals"
+  ],
+  "138": [
+   "people",
+   "animals"
+  ],
+  "139": [
+   "character",
+   "people",
+   "animals"
+  ],
+  "140": [
+   "story"
+  ],
+  "141": [
+   "animals",
+   "character"
+  ],
+  "143": [
+   "animals",
+   "people"
+  ],
+  "145": [
+   "warn_health"
+  ],
+  "146": [
+   "story",
+   "warn_health"
+  ],
+  "147": [
+   "care"
+  ],
+  "148": [
+   "home"
+  ],
+  "149": [
+   "warn_health"
+  ],
+  "150": [
+   "care"
+  ],
+  "151": [
+   "story",
+   "warn_health"
+  ],
+  "152": [
+   "care"
+  ],
+  "153": [
+   "warn_health",
+   "care"
+  ],
+  "154": [
+   "warn_health",
+   "care"
+  ],
+  "155": [
+   "story",
+   "warn_health"
+  ],
+  "156": [
+   "warn_health",
+   "story"
+  ],
+  "157": [
+   "care"
+  ],
+  "158": [
+   "care"
+  ],
+  "159": [
+   "story",
+   "care"
+  ],
+  "160": [
+   "warn_health"
+  ],
+  "161": [
+   "warn_health"
+  ],
+  "162": [
+   "story",
+   "warn_health"
+  ],
+  "163": [
+   "story",
+   "warn_health"
+  ],
+  "165": [
+   "story",
+   "warn_health"
+  ],
+  "166": [
+   "story",
+   "warn_health"
+  ],
+  "167": [
+   "warn_health"
+  ],
+  "168": [
+   "care"
+  ],
+  "169": [
+   "story",
+   "warn_health"
+  ],
+  "170": [
+   "story",
+   "warn_health"
+  ],
+  "171": [
+   "story",
+   "care"
+  ],
+  "172": [
+   "warn_health"
+  ],
+  "173": [
+   "warn_health"
+  ],
+  "174": [
+   "warn_health",
+   "character",
+   "animals"
+  ],
+  "175": [
+   "home"
+  ],
+  "176": [
+   "warn_health"
+  ],
+  "177": [
+   "warn_health"
+  ],
+  "178": [
+   "story",
+   "care"
+  ],
+  "179": [
+   "warn_health"
+  ],
+  "180": [
+   "story",
+   "warn_health"
+  ],
+  "181": [
+   "warn_health"
+  ],
+  "182": [
+   "care",
+   "warn_health"
+  ],
+  "183": [
+   "warn_health",
+   "character"
+  ],
+  "184": [
+   "story"
+  ],
+  "185": [
+   "care"
+  ],
+  "186": [
+   "story",
+   "warn_health"
+  ],
+  "187": [
+   "care"
+  ],
+  "188": [
+   "warn_health"
+  ],
+  "189": [
+   "care"
+  ],
+  "190": [
+   "warn_behaviour"
+  ],
+  "192": [
+   "character"
+  ],
+  "193": [
+   "character",
+   "warn_behaviour"
+  ],
+  "194": [
+   "warn_behaviour",
+   "character"
+  ],
+  "195": [
+   "character"
+  ],
+  "196": [
+   "character",
+   "warn_behaviour"
+  ],
+  "197": [
+   "animals"
+  ],
+  "198": [
+   "character",
+   "warn_behaviour"
+  ],
+  "199": [
+   "character",
+   "warn_behaviour"
+  ],
+  "201": [
+   "warn_behaviour",
+   "story"
+  ],
+  "202": [
+   "character",
+   "warn_behaviour"
+  ],
+  "203": [
+   "warn_behaviour"
+  ],
+  "204": [
+   "character"
+  ],
+  "205": [
+   "character"
+  ],
+  "206": [
+   "warn_behaviour"
+  ],
+  "207": [
+   "warn_behaviour"
+  ],
+  "208": [
+   "habits"
+  ],
+  "210": [
+   "warn_behaviour"
+  ],
+  "211": [
+   "warn_behaviour",
+   "story"
+  ],
+  "212": [
+   "character",
+   "warn_behaviour"
+  ],
+  "213": [
+   "care"
+  ],
+  "214": [
+   "story",
+   "warn_behaviour"
+  ],
+  "215": [
+   "warn_behaviour"
+  ],
+  "216": [
+   "character",
+   "warn_behaviour"
+  ],
+  "218": [
+   "character"
+  ],
+  "219": [
+   "warn_behaviour"
+  ],
+  "220": [
+   "character",
+   "warn_behaviour"
+  ],
+  "221": [
+   "people",
+   "character"
+  ],
+  "223": [
+   "character"
+  ],
+  "224": [
+   "warn_behaviour"
+  ],
+  "225": [
+   "character",
+   "warn_behaviour"
+  ],
+  "226": [
+   "warn_behaviour"
+  ],
+  "227": [
+   "character",
+   "warn_behaviour"
+  ],
+  "228": [
+   "character"
+  ],
+  "230": [
+   "warn_behaviour"
+  ],
+  "231": [
+   "story"
+  ],
+  "232": [
+   "warn_behaviour",
+   "story"
+  ],
+  "233": [
+   "character",
+   "warn_behaviour"
+  ],
+  "234": [
+   "character",
+   "warn_behaviour",
+   "animals"
+  ],
+  "235": [
+   "character",
+   "warn_behaviour"
+  ],
+  "236": [
+   "character",
+   "warn_behaviour"
+  ],
+  "237": [
+   "warn_health"
+  ],
+  "238": [
+   "warn_behaviour"
+  ],
+  "239": [
+   "warn_behaviour",
+   "character"
+  ],
+  "240": [
+   "home"
+  ],
+  "241": [
+   "character",
+   "warn_behaviour"
+  ],
+  "242": [
+   "character",
+   "warn_behaviour"
+  ],
+  "243": [
+   "warn_behaviour",
+   "character"
+  ],
+  "245": [
+   "character"
+  ],
+  "246": [
+   "character",
+   "warn_behaviour"
+  ],
+  "247": [
+   "character",
+   "story"
+  ],
+  "249": [
+   "warn_behaviour"
+  ],
+  "250": [
+   "habits"
+  ],
+  "251": [
+   "habits"
+  ],
+  "252": [
+   "habits",
+   "character"
+  ],
+  "253": [
+   "home",
+   "story"
+  ],
+  "254": [
+   "character"
+  ],
+  "255": [
+   "habits"
+  ],
+  "256": [
+   "habits",
+   "character"
+  ],
+  "257": [
+   "story"
+  ],
+  "258": [
+   "character",
+   "habits",
+   "people"
+  ],
+  "259": [
+   "story"
+  ],
+  "260": [
+   "habits"
+  ],
+  "261": [
+   "character",
+   "habits"
+  ],
+  "262": [
+   "habits"
+  ],
+  "263": [
+   "habits"
+  ],
+  "264": [
+   "habits"
+  ],
+  "266": [
+   "character",
+   "habits"
+  ],
+  "267": [
+   "character",
+   "habits"
+  ],
+  "268": [
+   "home"
+  ],
+  "269": [
+   "story"
+  ],
+  "271": [
+   "care"
+  ],
+  "272": [
+   "story"
+  ],
+  "274": [
+   "habits",
+   "character"
+  ],
+  "275": [
+   "care"
+  ],
+  "278": [
+   "care"
+  ],
+  "279": [
+   "care"
+  ],
+  "280": [
+   "care"
+  ],
+  "281": [
+   "care",
+   "habits"
+  ],
+  "282": [
+   "care",
+   "character"
+  ],
+  "283": [
+   "care",
+   "character"
+  ],
+  "284": [
+   "care",
+   "character"
+  ],
+  "285": [
+   "care"
+  ],
+  "286": [
+   "home",
+   "care"
+  ],
+  "288": [
+   "care"
+  ],
+  "289": [
+   "home",
+   "care"
+  ],
+  "290": [
+   "home"
+  ],
+  "292": [
+   "warn_health"
+  ],
+  "294": [
+   "care"
+  ],
+  "295": [
+   "home",
+   "care"
+  ],
+  "296": [
+   "care"
+  ],
+  "298": [
+   "warn_health"
+  ],
+  "299": [
+   "story",
+   "care",
+   "character"
+  ]
+ },
+ "test_labels": {
+  "0": [
+   "story"
+  ],
+  "1": [
+   "character"
+  ],
+  "2": [
+   "story"
+  ],
+  "3": [
+   "story"
+  ],
+  "5": [
+   "habits"
+  ],
+  "6": [
+   "character"
+  ],
+  "7": [
+   "character"
+  ],
+  "8": [
+   "character",
+   "habits"
+  ],
+  "9": [
+   "story"
+  ],
+  "10": [
+   "warn_health"
+  ],
+  "11": [
+   "care"
+  ],
+  "12": [
+   "story"
+  ],
+  "13": [
+   "story"
+  ],
+  "14": [
+   "story"
+  ],
+  "15": [
+   "character"
+  ],
+  "16": [
+   "story"
+  ],
+  "17": [
+   "character"
+  ],
+  "18": [
+   "home"
+  ],
+  "19": [
+   "story",
+   "home"
+  ],
+  "20": [
+   "story",
+   "home"
+  ],
+  "21": [
+   "story"
+  ],
+  "22": [
+   "care"
+  ],
+  "24": [
+   "home"
+  ],
+  "25": [
+   "warn_health"
+  ],
+  "27": [
+   "character",
+   "habits"
+  ],
+  "28": [
+   "story"
+  ],
+  "30": [
+   "character"
+  ],
+  "33": [
+   "home"
+  ],
+  "34": [
+   "home"
+  ],
+  "35": [
+   "character"
+  ],
+  "36": [
+   "character"
+  ],
+  "41": [
+   "character"
+  ],
+  "42": [
+   "story",
+   "warn_health"
+  ],
+  "43": [
+   "home"
+  ],
+  "45": [
+   "home"
+  ],
+  "46": [
+   "character",
+   "habits"
+  ],
+  "49": [
+   "care"
+  ],
+  "51": [
+   "character"
+  ],
+  "52": [
+   "character"
+  ],
+  "53": [
+   "character"
+  ],
+  "55": [
+   "character"
+  ],
+  "56": [
+   "home"
+  ],
+  "59": [
+   "story"
+  ],
+  "60": [
+   "character"
+  ],
+  "61": [
+   "character"
+  ],
+  "62": [
+   "story"
+  ],
+  "63": [
+   "care"
+  ],
+  "65": [
+   "warn_behaviour",
+   "home"
+  ],
+  "66": [
+   "character"
+  ],
+  "68": [
+   "home"
+  ],
+  "70": [
+   "story"
+  ],
+  "71": [
+   "home"
+  ],
+  "72": [
+   "story"
+  ],
+  "73": [
+   "character"
+  ],
+  "74": [
+   "care"
+  ],
+  "75": [
+   "story"
+  ],
+  "76": [
+   "story"
+  ],
+  "77": [
+   "story",
+   "home"
+  ],
+  "80": [
+   "story",
+   "home"
+  ],
+  "81": [
+   "habits",
+   "care"
+  ],
+  "82": [
+   "warn_behaviour"
+  ],
+  "83": [
+   "home"
+  ],
+  "84": [
+   "home"
+  ],
+  "86": [
+   "story"
+  ],
+  "87": [
+   "care"
+  ],
+  "89": [
+   "character"
+  ],
+  "90": [
+   "character"
+  ],
+  "91": [
+   "story",
+   "home"
+  ],
+  "92": [
+   "story"
+  ],
+  "95": [
+   "story"
+  ],
+  "96": [
+   "character"
+  ],
+  "97": [
+   "character",
+   "warn_behaviour"
+  ],
+  "98": [
+   "character"
+  ],
+  "100": [
+   "story"
+  ],
+  "101": [
+   "character"
+  ],
+  "102": [
+   "story"
+  ],
+  "105": [
+   "character",
+   "habits"
+  ],
+  "108": [
+   "home",
+   "warn_behaviour"
+  ],
+  "109": [
+   "story"
+  ],
+  "111": [
+   "character",
+   "home",
+   "warn_behaviour"
+  ],
+  "112": [
+   "character",
+   "warn_behaviour"
+  ],
+  "113": [
+   "warn_health"
+  ],
+  "114": [
+   "people",
+   "animals"
+  ],
+  "115": [
+   "warn_health"
+  ],
+  "116": [
+   "character",
+   "warn_behaviour"
+  ],
+  "117": [
+   "care"
+  ],
+  "118": [
+   "animals",
+   "character"
+  ],
+  "119": [
+   "warn_health"
+  ],
+  "120": [
+   "warn_health"
+  ],
+  "121": [
+   "animals",
+   "people",
+   "warn_behaviour"
+  ],
+  "122": [
+   "story",
+   "warn_health"
+  ],
+  "123": [
+   "character",
+   "warn_behaviour"
+  ],
+  "124": [
+   "character",
+   "warn_behaviour"
+  ],
+  "125": [
+   "character",
+   "animals"
+  ],
+  "126": [
+   "care",
+   "habits"
+  ],
+  "127": [
+   "care",
+   "story"
+  ],
+  "128": [
+   "character",
+   "people"
+  ],
+  "129": [
+   "warn_health"
+  ],
+  "130": [
+   "warn_behaviour"
+  ],
+  "131": [
+   "character",
+   "warn_behaviour"
+  ],
+  "132": [
+   "people"
+  ],
+  "133": [
+   "care",
+   "character",
+   "warn_behaviour"
+  ],
+  "134": [
+   "care"
+  ],
+  "135": [
+   "care"
+  ],
+  "137": [
+   "animals"
+  ],
+  "138": [
+   "warn_health"
+  ],
+  "139": [
+   "animals"
+  ],
+  "140": [
+   "warn_health"
+  ],
+  "141": [
+   "character",
+   "warn_behaviour"
+  ],
+  "142": [
+   "character"
+  ],
+  "143": [
+   "character",
+   "people",
+   "animals"
+  ],
+  "144": [
+   "animals",
+   "character"
+  ],
+  "145": [
+   "habits",
+   "animals"
+  ],
+  "146": [
+   "warn_health",
+   "care"
+  ],
+  "147": [
+   "warn_behaviour"
+  ],
+  "148": [
+   "home",
+   "warn_behaviour"
+  ],
+  "149": [
+   "people",
+   "character"
+  ],
+  "150": [
+   "story",
+   "warn_health"
+  ],
+  "152": [
+   "story",
+   "care",
+   "warn_health"
+  ],
+  "153": [
+   "warn_health"
+  ],
+  "154": [
+   "warn_health"
+  ],
+  "155": [
+   "care"
+  ],
+  "156": [
+   "animals"
+  ],
+  "157": [
+   "care"
+  ],
+  "159": [
+   "animals"
+  ],
+  "160": [
+   "character",
+   "people"
+  ],
+  "161": [
+   "habits",
+   "character"
+  ],
+  "162": [
+   "care"
+  ],
+  "163": [
+   "people"
+  ],
+  "164": [
+   "home",
+   "story"
+  ],
+  "165": [
+   "care"
+  ],
+  "166": [
+   "story",
+   "animals"
+  ],
+  "167": [
+   "people",
+   "character"
+  ],
+  "168": [
+   "character",
+   "warn_behaviour"
+  ],
+  "169": [
+   "warn_behaviour"
+  ]
+ }
+}
