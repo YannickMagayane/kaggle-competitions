@@ -22,6 +22,8 @@ The model is meant to be small enough to run in the browser, so each prediction 
 
 - folds are grouped by rescuer, so the score holds for a shelter that the model has never seen;
 - it is compared with two baselines: the same risk for every pet, and a simple rule on age;
+- version 2 adds the region, the second breed, how the description is written, and vectors from pretrained networks: DINOv2 and CLIP for the first four photos, multilingual E5 for the texts;
+- LightGBM, CatBoost and linear models are blended, with weights fitted on other rescuers, and the gain is given with a 95 % interval;
 - it reports the ranking quality, the calibration and the error of each group (dogs, cats, age, no photo);
 - the linear version is exported as JSON for the app, and a test checks that both give the same risk.
 
