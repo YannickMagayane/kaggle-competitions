@@ -46,6 +46,13 @@ def test_the_blend_never_learns_from_the_row_it_scores(listings):
     assert abs(r.measure(y, r.blend(noise, y, listings["RescuerID"]))["auc"] - 0.5) < 0.06
 
 
+def test_gain_is_zero_for_the_same_risk_and_positive_for_a_better_one(listings):
+    y = (listings["AdoptionSpeed"] == 4).to_numpy(int)
+    noise = np.random.default_rng(0).random(len(y))
+    assert r.gain(y, noise, noise, listings["RescuerID"], 20) == (0, 0, 0)
+    assert r.gain(y, noise, noise + y, listings["RescuerID"], 20)[1] > 0
+
+
 def test_the_exported_model_gives_the_same_risk(listings):
     X, y = r.features(listings), (listings["AdoptionSpeed"] == 4).to_numpy(int)
     expected = r.linear().fit(X, y).predict_proba(X)[:, 1]

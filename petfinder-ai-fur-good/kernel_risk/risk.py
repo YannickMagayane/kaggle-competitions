@@ -156,6 +156,19 @@ def blend(risks, y, groups, seed=7):
     return out
 
 
+def gain(y, old, new, groups, rounds=300):
+    """AUC of new minus old, with a 95 % interval from resampling whole rescuers."""
+    rng = np.random.default_rng(0)
+    rows = [np.asarray(i) for i in pd.Series(range(len(y))).groupby(np.asarray(groups)).apply(list)]
+    diffs = []
+    for _ in range(rounds):
+        i = np.concatenate([rows[j] for j in rng.integers(0, len(rows), len(rows))])
+        if 0 < y[i].sum() < len(i):
+            diffs.append(roc_auc_score(y[i], new[i]) - roc_auc_score(y[i], old[i]))
+    low, high = np.percentile(diffs, [2.5, 97.5])
+    return roc_auc_score(y, new) - roc_auc_score(y, old), low, high
+
+
 def evaluate(frame, models=MODELS):
     """Out-of-fold risk of every model. Returns (target, {name: risk})."""
     X, y = features(frame), (frame["AdoptionSpeed"] == 4).to_numpy(int)
@@ -205,6 +218,8 @@ def main():
     print(table.round(4).to_string())
     best = table["auc"].idxmax()
     p = risks[best]
+    change, low, high = gain(y, risks["trees"], p, frame["RescuerID"])
+    print(f"gain over the trees alone: {change:+.4f}, 95 % interval {low:+.4f} to {high:+.4f}")
     bins = pd.qcut(p, 10, labels=False, duplicates="drop")
     print("calibration (predicted, real):", [(round(p[bins == b].mean(), 3), round(y[bins == b].mean(), 3)) for b in np.unique(bins)])
     groups = {"dogs": frame["Type"] == 1, "cats": frame["Type"] == 2, "under 4 months": frame["Age"] <= 3,
