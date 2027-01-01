@@ -535,7 +535,8 @@ def main():
     seen = (frame["PhotoAmt"] > 0).to_numpy()
     photo = {"gain": [change, low, high], **{m: measure(y[seen], risks[m][seen]) for m in ("app", "app_photo")}}
     print("only listings with a photo:", json.dumps(photo, default=float))
-    Path("metrics.json").write_text(json.dumps({"best": best, "photo": photo, "models": table.to_dict("index"), "groups": errors}, indent=1, default=float))
+    Path("metrics.json").write_text(json.dumps({"best": best, "photo": photo,
+        "models": table.to_dict("index"), "groups": errors}, indent=1, default=float))
     money = who_gets_help(frame, y, risks)
     print(f"really waiting among {money['funded']} pets helped out of {money['site']}:")
     print(pd.DataFrame(money["reach"]).T.round(2).to_string())
