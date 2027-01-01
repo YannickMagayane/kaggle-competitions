@@ -66,6 +66,43 @@ def mean_per_pet(vectors, owners, n):
     return out / np.maximum(count, 1)[:, None]
 
 
+def photo_vectors(paths, owners, n):
+    """Describes photos with two pretrained networks, DINOv2 and CLIP. They never see the adoption speed."""
+    import torch
+    from PIL import Image
+    from torchvision import transforms
+    from transformers import AutoModel, CLIPVisionModelWithProjection
+
+    prepare = transforms.Compose([transforms.Resize(224, interpolation=3), transforms.CenterCrop(224), transforms.ToTensor()])
+
+    class Photos(torch.utils.data.Dataset):
+        def __len__(self):
+            return len(paths)
+
+        def __getitem__(self, i):
+            with Image.open(paths[i]) as image:
+                return prepare(image.convert("RGB"))
+
+    def scale(mean, std):
+        return tuple(torch.tensor(v, device="cuda").view(1, 3, 1, 1) for v in (mean, std))
+
+    networks = {
+        "dino": (AutoModel.from_pretrained("facebook/dinov2-base"), scale([0.485, 0.456, 0.406], [0.229, 0.224, 0.225]),
+                 lambda o: o.last_hidden_state[:, 0]),
+        "clip": (CLIPVisionModelWithProjection.from_pretrained("openai/clip-vit-large-patch14"),
+                 scale([0.4815, 0.4578, 0.4082], [0.2686, 0.2613, 0.2758]), lambda o: o.image_embeds),
+    }
+    out = {name: [] for name in networks}
+    for model, _, _ in networks.values():
+        model.cuda().eval()
+    with torch.no_grad(), torch.autocast("cuda", dtype=torch.float16):
+        for batch in torch.utils.data.DataLoader(Photos(), batch_size=128, num_workers=4):
+            batch = batch.cuda()
+            for name, (model, (mean, std), take) in networks.items():
+                out[name].append(take(model(pixel_values=(batch - mean) / std)).float().cpu().numpy())
+    return {name: mean_per_pet(np.concatenate(v), owners, n) for name, v in out.items()}
+
+
 def features(frame):
     X = frame[CATEGORIES].astype(str)
     text = frame["Description"].fillna("")
