@@ -1,0 +1,40 @@
+"""Checks on made-up listings: no competition data is needed."""
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "kernel_risk"))
+import risk as r
+
+
+@pytest.fixture
+def listings():
+    rng, n = np.random.default_rng(0), 1200
+    frame = pd.DataFrame({c: rng.integers(1, 4, n) for c in r.CATEGORIES})
+    frame = frame.assign(Type=rng.integers(1, 3, n), Age=rng.integers(0, 60, n), Fee=rng.choice([0, 50], n), Quantity=1,
+                         PhotoAmt=rng.integers(0, 6, n), VideoAmt=0, Breed1=rng.choice([265, 307], n), Breed2=0, Color2=2,
+                         Color3=0, Name=rng.choice(["Milo", "No Name Yet", None], n),
+                         Description=rng.choice(["a very sweet dog looking for a home", None], n),
+                         RescuerID=rng.integers(0, 200, n).astype(str), PetID=[f"p{i}" for i in range(n)])
+    waits = rng.random(n) < 1 / (1 + np.exp(2 - frame["Age"] / 15))
+    return frame.assign(AdoptionSpeed=np.where(waits, 4, 1))
+
+
+def test_features_ignore_the_answer_and_the_rescuer(listings):
+    other = listings.assign(AdoptionSpeed=0, RescuerID="x")
+    pd.testing.assert_frame_equal(r.features(listings), r.features(other))
+    assert not r.features(listings).isna().any().any()
+
+
+def test_the_model_beats_the_baselines(listings):
+    y, risks = r.evaluate(listings)
+    assert r.measure(y, risks["linear"])["auc"] > 0.6 > r.measure(y, risks["constant"])["auc"]
+
+
+def test_the_exported_model_gives_the_same_risk(listings):
+    X, y = r.features(listings), (listings["AdoptionSpeed"] == 4).to_numpy(int)
+    expected = r.linear().fit(X, y).predict_proba(X)[:, 1]
+    np.testing.assert_allclose(r.score_exported(r.export(listings), X), expected, atol=1e-6)

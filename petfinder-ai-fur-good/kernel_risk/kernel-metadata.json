@@ -1,0 +1,15 @@
+{
+  "id": "yannickmagayane/petfinder-adoption-risk",
+  "title": "petfinder-adoption-risk",
+  "code_file": "risk.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_internet": false,
+  "dataset_sources": [],
+  "competition_sources": [
+    "petfinder-ai-fur-good"
+  ],
+  "kernel_sources": []
+}

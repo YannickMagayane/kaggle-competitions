@@ -1,0 +1,159 @@
+"""Which pets risk waiting a long time? Model behind the sponsorship app. Runs on Kaggle (CPU).
+
+Target: AdoptionSpeed 4, no adoption after 100 days of being listed. Only facts that a shelter types in the app are
+used: no rescuer identity and no listing history, so the same model works for a new shelter.
+
+- Folds are grouped by rescuer: the same rescuer never appears in both training and validation.
+- Compared with two baselines: the same risk for everyone, and a simple rule on age.
+- Checks: AUC, average precision, how many of the top 10 % really wait, calibration, and the error of each group.
+- Output: metrics.json, out-of-fold predictions, and the small linear model as JSON, which can run in the browser.
+"""
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from sklearn.compose import ColumnTransformer
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_score
+from sklearn.model_selection import StratifiedGroupKFold
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
+CATEGORIES = ["Type", "Gender", "MaturitySize", "FurLength", "Vaccinated", "Dewormed", "Sterilized", "Health", "Color1"]
+NUMBERS = ["log_age", "baby", "log_fee", "free", "log_photos", "no_photo", "has_video", "Quantity", "mixed_breed",
+           "named", "log_words", "n_colors"]
+FOLDS, SEED = 5, 42
+
+
+def load():
+    root = Path("/kaggle/input")
+    path = next(p for d in ("*", "*/*") for p in root.glob(f"{d}/petfinder-adoption-prediction/train/train.csv"))
+    return pd.read_csv(path)
+
+
+def features(frame):
+    X = frame[CATEGORIES].astype(str)
+    text = frame["Description"].fillna("")
+    name = frame["Name"].fillna("").str.lower()
+    X["log_age"], X["baby"] = np.log1p(frame["Age"]), (frame["Age"] <= 3).astype(float)  # age in months
+    X["log_fee"], X["free"] = np.log1p(frame["Fee"]), (frame["Fee"] == 0).astype(float)
+    X["log_photos"], X["no_photo"] = np.log1p(frame["PhotoAmt"]), (frame["PhotoAmt"] == 0).astype(float)
+    X["has_video"] = (frame["VideoAmt"] > 0).astype(float)
+    X["Quantity"] = frame["Quantity"].astype(float)
+    X["mixed_breed"] = ((frame["Breed1"] == 307) | (frame["Breed2"] > 0)).astype(float)  # 307: "Mixed Breed"
+    X["named"] = (~name.str.contains("no name") & (name.str.len() > 1)).astype(float)
+    X["log_words"] = np.log1p(text.str.split().str.len())
+    X["n_colors"] = (frame[["Color1", "Color2", "Color3"]] > 0).sum(axis=1).astype(float)
+    X["Breed1"], X["Description"] = frame["Breed1"].astype(int), text
+    return X
+
+
+def linear():
+    """Small enough for the browser: one weight per number and per category value."""
+    encode = ColumnTransformer([("numbers", StandardScaler(), NUMBERS),
+                                ("categories", OneHotEncoder(handle_unknown="ignore"), CATEGORIES)])
+    return make_pipeline(encode, LogisticRegression(max_iter=2000))
+
+
+def linear_text():
+    encode = ColumnTransformer([("numbers", StandardScaler(), NUMBERS),
+                                ("categories", OneHotEncoder(handle_unknown="ignore"), CATEGORIES),
+                                ("text", TfidfVectorizer(min_df=10, max_features=20000, sublinear_tf=True), "Description")])
+    return make_pipeline(encode, LogisticRegression(max_iter=2000))
+
+
+class Trees:
+    """LightGBM on the same facts, with the breed as a category."""
+
+    @staticmethod
+    def table(X):
+        return X.drop(columns="Description").astype({**dict.fromkeys(CATEGORIES, int), "Breed1": int})
+
+    def fit(self, X, y):
+        import lightgbm as lgb
+        params = dict(objective="binary", learning_rate=0.03, num_leaves=15, min_data_in_leaf=40, feature_fraction=0.5,
+                      bagging_fraction=0.8, bagging_freq=1, lambda_l2=10, cat_smooth=50, verbose=-1, seed=0)
+        self.model = lgb.train(params, lgb.Dataset(self.table(X), y, categorical_feature=["Breed1"]), 300)
+        return self
+
+    def predict_proba(self, X):
+        p = self.model.predict(self.table(X))
+        return np.stack([1 - p, p], 1)
+
+
+def measure(y, p):
+    top = np.argsort(-p, kind="stable")[:max(1, len(y) // 10)]
+    return {"auc": roc_auc_score(y, p), "average_precision": average_precision_score(y, p),
+            "precision_top_10pct": y[top].mean(), "brier": brier_score_loss(y, p)}
+
+
+def evaluate(frame):
+    """Out-of-fold risk of every model. Returns (target, {name: risk})."""
+    X, y = features(frame), (frame["AdoptionSpeed"] == 4).to_numpy(int)
+    models = {"linear": linear, "linear_text": linear_text, "trees": Trees}
+    out = {m: np.zeros(len(y)) for m in ("constant", "age_rule", *models)}
+    for tr, va in StratifiedGroupKFold(FOLDS, shuffle=True, random_state=SEED).split(X, y, frame["RescuerID"]):
+        out["constant"][va] = y[tr].mean()
+        ages = pd.cut(frame["Age"], [-1, 3, 12, 1000], labels=False).to_numpy()
+        rates = {a: y[tr][ages[tr] == a].mean() for a in range(3)}
+        out["age_rule"][va] = [rates[a] for a in ages[va]]
+        for name, make in models.items():
+            out[name][va] = make().fit(X.iloc[tr], y[tr]).predict_proba(X.iloc[va])[:, 1]
+    out["mean"] = (out["linear_text"] + out["trees"]) / 2
+    return y, out
+
+
+def export(frame):
+    """The linear model on all rows, as plain numbers for the app."""
+    X, y = features(frame), (frame["AdoptionSpeed"] == 4).to_numpy(int)
+    encode, model = linear().fit(X, y)
+    scaler, one_hot = encode.named_transformers_["numbers"], encode.named_transformers_["categories"]
+    w, k, categories = model.coef_[0], len(NUMBERS), {}
+    for c, values in zip(CATEGORIES, one_hot.categories_, strict=True):
+        categories[c] = {str(v): float(w[k + i]) for i, v in enumerate(values)}
+        k += len(values)
+    numbers = {c: {"mean": float(m), "scale": float(s), "weight": float(v)}
+               for c, m, s, v in zip(NUMBERS, scaler.mean_, scaler.scale_, w, strict=False)}
+    return {"intercept": float(model.intercept_[0]), "numbers": numbers, "categories": categories}
+
+
+def score_exported(model, X):
+    """Same computation as the app. Used to check the export."""
+    z = np.full(len(X), model["intercept"])
+    for c, d in model["numbers"].items():
+        z += (X[c].to_numpy(float) - d["mean"]) / d["scale"] * d["weight"]
+    for c, d in model["categories"].items():
+        z += X[c].map(d).fillna(0).to_numpy(float)
+    return 1 / (1 + np.exp(-z))
+
+
+def main():
+    frame = load()
+    y, risks = evaluate(frame)
+    table = pd.DataFrame({m: measure(y, p) for m, p in risks.items()}).T
+    print(f"{len(y)} listings, {y.mean():.3f} still waiting after 100 days")
+    print(table.round(4).to_string())
+    best = table["auc"].idxmax()
+    p = risks[best]
+    bins = pd.qcut(p, 10, labels=False, duplicates="drop")
+    print("calibration (predicted, real):", [(round(p[bins == b].mean(), 3), round(y[bins == b].mean(), 3)) for b in np.unique(bins)])
+    groups = {"dogs": frame["Type"] == 1, "cats": frame["Type"] == 2, "under 4 months": frame["Age"] <= 3,
+              "over 1 year": frame["Age"] > 12, "no photo": frame["PhotoAmt"] == 0, "several pets": frame["Quantity"] > 1}
+    errors = {g: {"rows": int(m.sum()), "real": float(y[m].mean()), "predicted": float(p[m].mean()),
+                  "auc": float(roc_auc_score(y[m], p[m]))} for g, m in groups.items()}
+    print(pd.DataFrame(errors).T.round(3).to_string())
+    model = export(frame)
+    X = features(frame)
+    gap = np.abs(score_exported(model, X) - linear().fit(X, y).predict_proba(X)[:, 1]).max()
+    assert gap < 1e-6, gap
+    Path("model.json").write_text(json.dumps(model, indent=1))
+    Path("metrics.json").write_text(json.dumps({"best": best, "models": table.to_dict("index"), "groups": errors}, indent=1, default=float))
+    pd.DataFrame({"PetID": frame["PetID"], "waits": y, **risks}).to_csv("oof.csv", index=False)
+    print(f"best: {best} | CV AUC {table.loc[best, 'auc']:.4f}")
+    print("DONE")
+
+
+if __name__ == "__main__":
+    main()
