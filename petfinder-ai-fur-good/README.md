@@ -12,7 +12,7 @@ The model is meant to be small enough to run in the browser, so each prediction 
 
 | Part | State |
 |---|---|
-| Waiting-risk model (`kernel_risk/`) | first run in progress |
+| Waiting-risk model (`kernel_risk/`) | first version done, AUC 0.758 |
 | Web app with simulated payments | to do |
 | Live demo, video and writeup | to do |
 
@@ -25,7 +25,17 @@ The model is meant to be small enough to run in the browser, so each prediction 
 - it reports the ranking quality, the calibration and the error of each group (dogs, cats, age, no photo);
 - the linear version is exported as JSON for the app, and a test checks that both give the same risk.
 
-Scores are added here once measured.
+28 % of the 14,993 listings were still waiting after 100 days. Scores on rescuers that the model has never seen:
+
+| Model | AUC | Really waiting, among the 10 % judged most at risk |
+|---|---|---|
+| Rule on age only | 0.618 | 38 % |
+| Linear, small enough for the browser | 0.717 | 58 % |
+| Linear with the words of the description | 0.728 | 61 % |
+| LightGBM | 0.751 | 64 % |
+| **Mean of LightGBM and linear with text** | **0.758** | **66 %** |
+
+The predicted risks are close to the real rates: 63 % predicted and 66 % real in the highest tenth, 7 % and 5 % in the lowest. The weakest group is pets without a photo (341 listings, AUC 0.647). `kernel_risk/metrics.json` holds every score, and `kernel_risk/model.json` the linear model for the app.
 
 ```bash
 # put your Kaggle username in kernel_risk/kernel-metadata.json first
