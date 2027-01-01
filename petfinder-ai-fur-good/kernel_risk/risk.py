@@ -14,6 +14,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from sklearn.compose import ColumnTransformer
+from sklearn.decomposition import PCA
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_score
@@ -257,18 +258,36 @@ def gain(y, old, new, groups, rounds=300):
     return roc_auc_score(y, new) - roc_auc_score(y, old), low, high
 
 
-def evaluate(frame, models=MODELS):
-    """Out-of-fold risk of every model. Returns (target, {name: risk})."""
+def shorten(vectors, tr, size=24):
+    """The main directions of each kind of vector, found on the training rows, as columns for the trees."""
+    parts = []
+    for name, V in vectors.items():
+        short = PCA(min(size, V.shape[1]), random_state=0).fit(V[tr]).transform(V)
+        parts.append(pd.DataFrame(short, columns=[f"{name}_{i}" for i in range(short.shape[1])]))
+    return pd.concat(parts, axis=1)
+
+
+def evaluate(frame, models=MODELS, vectors=None):
+    """Out-of-fold risk of every model. vectors: {name: array}, one row per listing. Returns (target, {name: risk})."""
     X, y = features(frame), (frame["AdoptionSpeed"] == 4).to_numpy(int)
     speed = frame["AdoptionSpeed"].to_numpy(int)
+    if vectors:
+        models = {**models, "dense": Dense, "trees_deep": Trees, "speed_trees_deep": SpeedTrees}
+        V = np.hstack(list(vectors.values()))
     out = {m: np.zeros(len(y)) for m in ("constant", "age_rule", *models)}
     for tr, va in StratifiedGroupKFold(FOLDS, shuffle=True, random_state=SEED).split(X, y, frame["RescuerID"]):
         out["constant"][va] = y[tr].mean()
         ages = pd.cut(frame["Age"], [-1, 3, 12, 1000], labels=False).to_numpy()
         rates = {a: y[tr][ages[tr] == a].mean() for a in range(3)}
         out["age_rule"][va] = [rates[a] for a in ages[va]]
+        deep = X.reset_index(drop=True).join(shorten(vectors, tr)) if vectors else None
         for name, make in models.items():
-            out[name][va] = make().fit(X.iloc[tr], (speed if make is SpeedTrees else y)[tr]).predict_proba(X.iloc[va])[:, 1]
+            target = speed if make is SpeedTrees else y
+            if make is Dense:
+                out[name][va] = make().fit(V[tr], target[tr]).predict_proba(V[va])[:, 1]
+            else:
+                A = deep if name.endswith("_deep") else X
+                out[name][va] = make().fit(A.iloc[tr], target[tr]).predict_proba(A.iloc[va])[:, 1]
     out["mean"] = np.mean([out[m] for m in models if m != "linear"], axis=0)
     out["blend"] = blend([out[m] for m in models], y, frame["RescuerID"])
     return y, out

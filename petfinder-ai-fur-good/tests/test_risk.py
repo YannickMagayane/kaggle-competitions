@@ -78,6 +78,14 @@ def test_dense_learns_from_vectors():
     assert r.measure(y[400:], p)["auc"] > 0.7
 
 
+def test_useful_vectors_improve_the_risk(listings):
+    y = (listings["AdoptionSpeed"] == 4).to_numpy(int)
+    V = np.random.default_rng(1).normal(size=(len(y), 8)) + y[:, None] * 0.5
+    _, risks = r.evaluate(listings, {"trees": r.Trees}, {"photo": V})
+    scores = {m: r.measure(y, p)["auc"] for m, p in risks.items()}
+    assert scores["trees_deep"] > scores["trees"] and scores["dense"] > 0.7
+
+
 def test_the_exported_model_gives_the_same_risk(listings):
     X, y = r.features(listings), (listings["AdoptionSpeed"] == 4).to_numpy(int)
     expected = r.linear().fit(X, y).predict_proba(X)[:, 1]
