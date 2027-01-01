@@ -57,9 +57,23 @@ def test_cross_validation_beats_the_mean(listings):
     X, K = prepare(listings)
     y = listings["price"].to_numpy()
     T, KT = X.iloc[:100].set_axis(range(1500, 1600)), K.iloc[:100].set_axis(range(1500, 1600))
-    models = {"log": (t.lightgbm_model("regression", 60, 7), True, True), "price": (t.lightgbm_model("tweedie", 60, 7), False, False)}
+    models = {"log": (t.lightgbm_model("regression", 60, 7), 0, True), "price": (t.lightgbm_model("tweedie", 60, 7), 1, False)}
     preds = t.cross_validate(models, X, K, y, T, KT)
     P = np.stack([preds[m][0] for m in models], 1)
     oof, w = t.blend(P, y)
     assert (w >= 0).all() and np.isfinite(preds["log"][1]).all()
     assert t.rmse(y, oof) < 0.8 * y.std()
+
+
+@pytest.mark.parametrize("power", [0, 0.25, 0.5, 1])
+def test_prices_survive_the_round_trip(power):
+    y = np.array([30.0, 200.0, 5000.0])
+    np.testing.assert_allclose(t.to_price(t.transform(y, power), power), y)
+
+
+def test_the_network_learns(listings):
+    pytest.importorskip("torch")
+    X = prepare(listings)[0]
+    y = np.log(listings["price"].to_numpy())
+    p, = t.network(epochs=15, seeds=1, width=64)(X.iloc[:1200], y[:1200], [X.iloc[1200:]])
+    assert t.rmse(y[1200:], p) < 0.8 * y.std()

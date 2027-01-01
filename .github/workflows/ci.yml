@@ -44,5 +44,8 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-dev.txt
       - run: pip install --quiet -r requirements-dev.txt
+      - name: PyTorch, for the test of the network
+        if: matrix.project == 'playground-predict-rental-price'
+        run: pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
       - run: python -m pytest -q tests
         working-directory: ${{ matrix.project }}

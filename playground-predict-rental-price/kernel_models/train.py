@@ -1,7 +1,7 @@
-"""Rental prices: gradient boosting models on five shared folds, then a blend. Runs on Kaggle (GPU T4).
+"""Rental prices: gradient boosting models and neural networks on five shared folds, then a blend. Runs on Kaggle (GPU T4).
 
-- Target: most models learn the log price. exp of a mean log price is too low on average, so the predictions are
-  multiplied by one factor measured on the training rows of the fold. Others learn the price itself.
+- Target: models learn the log price, a power of the price, or the price itself. Going back to prices gives values that
+  are too low on average, so they are multiplied by one factor measured on the training rows of the fold.
 - Places: mean log price per place (exact point, block, area...), after removing the effect of room type, capacity
   and bedrooms. Computed inside each training fold, with an inner split for the training rows.
 - Fixed numbers of rounds, no early stopping: no out-of-fold prediction is tuned on its own fold.
@@ -132,18 +132,90 @@ def catboost_model(rounds=6000, depth=8):
     return run
 
 
-MODELS = {  # name: (model, learns the log price, uses the place encodings)
-    "lgb_log": (lightgbm_model("regression"), True, False),
-    "lgb_log_te": (lightgbm_model("regression"), True, True),
-    "lgb_log_te_small": (lightgbm_model("regression", 3000, 15), True, True),
-    "lgb_tweedie_te": (lightgbm_model("tweedie"), False, True),
-    "xgb_log": (xgboost_model("reg:squarederror"), True, False),
-    "xgb_log_te": (xgboost_model("reg:squarederror"), True, True),
-    "xgb_gamma_te": (xgboost_model("reg:gamma"), False, True),
-    "xgb_price_te": (xgboost_model("reg:squarederror", 1500, 7), False, True),
-    "cat_log": (catboost_model(), True, False),
-    "cat_log_te": (catboost_model(), True, True),
-    "cat_price_te": (catboost_model(4000, 7), False, True),
+class Waves:
+    """Fixed inputs of the networks: scaled numbers, sines and cosines of each number, and one-hot categories."""
+
+    def __init__(self, X, waves=24, seed=0):
+        Z = self.numbers(X)
+        self.mean, self.std = Z.mean(0), Z.std(0) + 1e-6
+        spread = np.array([2.0 if c in ("dx", "dy", "diagonal", "antidiagonal", "lng", "lat") else 0.5 for c in X if c not in CATEGORIES])
+        self.freq = np.random.default_rng(seed).normal(size=(waves, Z.shape[1])) * spread
+
+    @staticmethod
+    def numbers(X):
+        return X.drop(columns=CATEGORIES).to_numpy(float)
+
+    def __call__(self, X):
+        Z = np.clip((self.numbers(X) - self.mean) / self.std, -6, 6)
+        angles = (Z[:, None, :] * self.freq[None]).reshape(len(Z), -1)
+        hot = [(X[c] == v).to_numpy(float)[:, None] for c in CATEGORIES for v in LEVELS[c]]
+        return np.hstack([Z, np.sin(angles), np.cos(angles), *hot]).astype("float32")
+
+
+def network(epochs=24, seeds=3, width=768):
+    """Plain feed-forward network with a fixed number of epochs. Mean of several seeds."""
+    def run(A, t, frames):
+        import torch
+        from torch import nn
+        device = "cuda" if torch.cuda.is_available() else "cpu"
+        mean, std, outputs = t.mean(), t.std(), [np.zeros(len(f)) for f in frames]
+        target = torch.tensor((t - mean) / std, dtype=torch.float32, device=device)
+        for seed in range(seeds):
+            torch.manual_seed(seed)
+            waves = Waves(A, seed=seed)
+            V, layers = torch.tensor(waves(A), device=device), []
+            size = V.shape[1]
+            for drop in (0.2, 0.2, 0.1):
+                layers += [nn.Linear(size, width), nn.LayerNorm(width), nn.SiLU(), nn.Dropout(drop)]
+                size = width
+            model = nn.Sequential(*layers, nn.Linear(size, 1)).to(device)
+            batch, steps = 1024, epochs * -(-len(V) // 1024)
+            optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=0.03)
+            schedule = torch.optim.lr_scheduler.OneCycleLR(optimizer, 2e-3, total_steps=steps, pct_start=0.15)
+            model.train()
+            for _ in range(epochs):
+                for i in torch.randperm(len(V), device=device).split(batch):
+                    loss = ((model(V[i])[:, 0] - target[i]) ** 2).mean()
+                    optimizer.zero_grad(set_to_none=True)
+                    loss.backward()
+                    nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+                    optimizer.step()
+                    schedule.step()
+            model.eval()
+            with torch.no_grad():
+                for out, f in zip(outputs, frames, strict=True):
+                    parts = torch.tensor(waves(f)).split(16384)
+                    out += np.concatenate([model(p.to(device))[:, 0].cpu().numpy() for p in parts]) * std / seeds + mean / seeds
+        return outputs
+    return run
+
+
+def transform(y, power):
+    """Log of the price for power 0, a power of the price otherwise."""
+    return np.log(y) if power == 0 else y ** power
+
+
+def to_price(v, power):
+    return np.exp(v) if power == 0 else np.maximum(v, 0) ** (1 / power)
+
+
+MODELS = {  # name: (model, power of the price to learn, uses the place encodings)
+    "nn_log": (network(), 0, False),
+    "nn_root": (network(), 0.5, False),
+    "lgb_quarter": (lightgbm_model("regression"), 0.25, False),
+    "lgb_root": (lightgbm_model("regression"), 0.5, False),
+    "lgb_log_deep": (lightgbm_model("regression", 1500, 255), 0, False),
+    "lgb_log": (lightgbm_model("regression"), 0, False),
+    "lgb_log_te": (lightgbm_model("regression"), 0, True),
+    "lgb_log_te_small": (lightgbm_model("regression", 3000, 15), 0, True),
+    "lgb_tweedie_te": (lightgbm_model("tweedie"), 1, True),
+    "xgb_log": (xgboost_model("reg:squarederror"), 0, False),
+    "xgb_log_te": (xgboost_model("reg:squarederror"), 0, True),
+    "xgb_gamma_te": (xgboost_model("reg:gamma"), 1, True),
+    "xgb_price_te": (xgboost_model("reg:squarederror", 1500, 7), 1, True),
+    "cat_log": (catboost_model(), 0, False),
+    "cat_log_te": (catboost_model(), 0, True),
+    "cat_price_te": (catboost_model(4000, 7), 1, True),
 }
 
 
@@ -152,12 +224,12 @@ def cross_validate(models, X, K, y, T, KT):
     out = {m: (np.zeros(len(y)), np.zeros(len(T))) for m in models}
     for k, (tr, va) in enumerate(KFold(FOLDS, shuffle=True, random_state=SEED).split(y)):
         A_te, others_te = fold_frames(X, K, y, tr, [(X.iloc[va], K.iloc[va]), (T, KT)])
-        for name, (run, log, te) in models.items():
+        for name, (run, power, te) in models.items():
             A, (B, C) = (A_te, others_te) if te else (X.iloc[tr], (X.iloc[va], T))
-            fitted, valid, test = run(A, np.log(y[tr]) if log else y[tr], [A, B, C])
+            fitted, valid, test = run(A, transform(y[tr], power), [A, B, C])
             scale = 1.0
-            if log:
-                fitted, valid, test = np.exp(fitted), np.exp(valid), np.exp(test)
+            if power != 1:
+                fitted, valid, test = (to_price(v, power) for v in (fitted, valid, test))
                 scale = float((fitted * y[tr]).sum() / (fitted ** 2).sum())
             out[name][0][va] = valid * scale
             out[name][1][:] += test * scale / FOLDS

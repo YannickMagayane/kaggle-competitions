@@ -38,9 +38,16 @@ Out-of-fold RMSE on the 192,681 training rows:
 | XGBoost, price, place prices | 103.26 |
 | **Blend of the eleven models** | **102.17** |
 
-Public score of the blend: **93.91**. It is lower than the cross-validation score, probably because a few very expensive listings weigh a lot and are spread unevenly.
+Public score of the blend: **93.91**. It is lower than the cross-validation score, because a few very expensive listings weigh a lot (see below).
 
-What did not work: the mean price per place. It makes LightGBM and XGBoost slightly worse, so the coordinates already hold this information.
+### Why the two scores differ
+
+Checked, and it is not a leak or a bug: a model cannot tell training rows from test rows (ROC AUC 0.50). The most expensive 1 % of errors make up 51 % of the squared error, so the score depends on which expensive listings fall in the sample. Fold scores range from 97.3 to 106.3. On random samples the size of a 20 % public part, the same model scores between 93.7 and 114.9 (95 % interval).
+
+### What did not work
+
+- The mean price per place. It makes LightGBM and XGBoost slightly worse, so the coordinates already hold this information.
+- Prices of the closest listings in the [original dataset](https://www.kaggle.com/datasets/thedevastator/airbnb-prices-in-european-cities) (CC0), and a model trained on it: 97.92 against 97.86 on the first fold, 101.64 against 101.22 on the second.
 
 ## Run it
 
