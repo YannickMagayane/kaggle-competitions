@@ -1,4 +1,57 @@
 {
+ "money": {
+  "site": 100,
+  "funded": 10,
+  "reach": {
+   "random": {
+    "mean": 2.746,
+    "low": 0.0,
+    "high": 6.0
+   },
+   "oldest first": {
+    "mean": 3.736,
+    "low": 1.0,
+    "high": 7.0
+   },
+   "app": {
+    "mean": 6.3525,
+    "low": 3.0,
+    "high": 9.0
+   },
+   "blend": {
+    "mean": 7.11,
+    "low": 4.0,
+    "high": 10.0
+   }
+  },
+  "groups": {
+   "not_vaccinated": {
+    "listings": 7227,
+    "share": 0.23149301231493014,
+    "top": 0.6204986149584487
+   },
+   "not_sterilised": {
+    "listings": 10077,
+    "share": 0.21395256524759354,
+    "top": 0.5630585898709036
+   },
+   "over_one_year": {
+    "listings": 2782,
+    "share": 0.39791516894320633,
+    "top": 0.7230215827338129
+   },
+   "dogs": {
+    "listings": 8132,
+    "share": 0.29685194294146583,
+    "top": 0.6666666666666666
+   },
+   "cats": {
+    "listings": 6861,
+    "share": 0.25987465384054803,
+    "top": 0.5830903790087464
+   }
+  }
+ },
  "listings": 14993,
  "share": 0.2799306342960048,
  "photos": [
@@ -76,58 +129,5 @@
    "share": 0.34029227557411273,
    "listings": 958
   }
- ],
- "money": {
-  "site": 100,
-  "funded": 10,
-  "reach": {
-   "random": {
-    "mean": 2.746,
-    "low": 0.0,
-    "high": 6.0
-   },
-   "oldest first": {
-    "mean": 3.736,
-    "low": 1.0,
-    "high": 7.0
-   },
-   "app": {
-    "mean": 6.3645,
-    "low": 3.0,
-    "high": 9.0
-   },
-   "blend": {
-    "mean": 7.11,
-    "low": 4.0,
-    "high": 10.0
-   }
-  },
-  "groups": {
-   "not_vaccinated": {
-    "listings": 7227,
-    "share": 0.23149301231493014,
-    "top": 0.610803324099723
-   },
-   "not_sterilised": {
-    "listings": 10077,
-    "share": 0.21395256524759354,
-    "top": 0.5600794438927508
-   },
-   "over_one_year": {
-    "listings": 2782,
-    "share": 0.39791516894320633,
-    "top": 0.7158273381294964
-   },
-   "dogs": {
-    "listings": 8132,
-    "share": 0.29685194294146583,
-    "top": 0.6654366543665436
-   },
-   "cats": {
-    "listings": 6861,
-    "share": 0.25987465384054803,
-    "top": 0.5816326530612245
-   }
-  }
- }
+ ]
 }

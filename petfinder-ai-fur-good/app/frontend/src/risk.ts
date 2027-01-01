@@ -8,7 +8,10 @@ export type Facts = {
   quantity: number; fee: number; photos: number; has_video: boolean; description: string;
 };
 
-const words = (text: string) => text.split(/\s+/).filter(Boolean).length;
+const KNOWN = new Set(model.words);
+
+/** Different real words of a text: those that many rescuers use. Repeated or random letters count for nothing. */
+export const realWords = (text: string) => [...new Set(text.toLowerCase().match(/[a-z]{2,}/g))].filter((w) => KNOWN.has(w)).length;
 
 export const BREEDS: Record<string, Record<string, string>> = breeds;
 export const MIXED = 307;
@@ -25,13 +28,13 @@ function inputs(pet: Facts): Record<string, number> {
     Type: pet.species, Gender: pet.gender, MaturitySize: pet.size, FurLength: pet.fur, Vaccinated: pet.vaccinated, Dewormed: pet.dewormed,
     Sterilized: pet.sterilized, Health: pet.health, Color1: pet.color, Age: pet.age_months, Fee: pet.fee, Photos: pet.photos,
     has_video: +pet.has_video, Quantity: pet.quantity, mixed_breed: +(pet.mixed_breed || pet.breed === MIXED),
-    named: +([...name].length > 1 && !name.includes("no name")), Words: words(pet.description), n_colors: pet.colors, breed: pet.breed,
+    named: +([...name].length > 1 && !name.includes("no name")), KnownWords: realWords(pet.description), n_colors: pet.colors, breed: pet.breed,
   };
 }
 
 /** Follows every tree. visit gets each input met on the way, and how much it moved the score. */
-function score(pet: Facts, visit?: (input: string, change: number) => void): number {
-  const values = inputs(pet);
+function score(pet: Facts, visit?: (input: string, change: number) => void, instead: Record<string, number> = {}): number {
+  const values = { ...inputs(pet), ...instead };
   let total = 0;
   for (let node of TREES) {
     while (typeof node !== "number") {
@@ -51,8 +54,8 @@ function parts(pet: Facts) {
   return out;
 }
 
-/** Probability, from 0 to 1, that the pet still waits after 100 days. */
-export const risk = (pet: Facts) => 1 / (1 + Math.exp(-score(pet)));
+/** Probability, from 0 to 1, that the pet still waits after 100 days. instead: inputs to replace, to try a change. */
+export const risk = (pet: Facts, instead?: Record<string, number>) => 1 / (1 + Math.exp(-score(pet, undefined, instead)));
 
 const COATS = ["", "Black", "Brown", "Golden", "Yellow", "Cream", "Gray", "White"];
 const SIZES = ["", "Small", "Medium", "Large", "Extra large"];
@@ -61,7 +64,7 @@ const FURS = ["", "Short", "Medium", "Long"];
 const REASONS: [string[], (p: Facts) => string][] = [
   [["Age"], (p) => (p.age_months > 3 ? "No longer a baby" : "Very young")],
   [["Photos"], (p) => (p.photos === 0 ? "No photo" : "Few photos")],
-  [["Words"], () => "Short description"],
+  [["KnownWords"], () => "Short description"],
   [["named"], () => "No name yet"],
   [["Quantity"], () => "Several pets in one listing"],
   [["breed", "mixed_breed"], (p) => (p.mixed_breed || p.breed === MIXED ? "Mixed breed" : BREEDS[p.species][p.breed] ?? "Breed")],
@@ -82,18 +85,16 @@ export function reasons(pet: Facts, most = 3): string[] {
     .filter((r) => r.weight > 0.08).sort((a, b) => b.weight - a.weight).slice(0, most).map((r) => r.label);
 }
 
-const PADDING = " word".repeat(40);
-
 /** Changes a shelter can make to the listing, with the risk of similar listings. Best first. */
 export function ideas(pet: Facts): { label: string; risk: number }[] {
   const now = risk(pet);
-  const options: [string, boolean, Partial<Facts>][] = [
+  const options: [string, boolean, Partial<Facts>, Record<string, number>?][] = [
     ["Add photos, up to five", pet.photos < 5, { photos: 5 }],
-    ["Write about 40 more words", words(pet.description) < 60, { description: pet.description + PADDING }],
+    ["Write about 40 more different words", realWords(pet.description) < 60, {}, { KnownWords: realWords(pet.description) + 40 }],
     ["Give a name", pet.name.trim().length < 2, { name: "Milo" }],
     ["Add a short video", !pet.has_video, { has_video: true }],
     ["Ask for no fee", pet.fee > 0, { fee: 0 }],
   ];
-  return options.filter(([, possible]) => possible).map(([label, , change]) => ({ label, risk: risk({ ...pet, ...change }) }))
+  return options.filter(([, possible]) => possible).map(([label, , change, instead]) => ({ label, risk: risk({ ...pet, ...change }, instead) }))
     .filter((i) => i.risk < now - 0.005).sort((a, b) => a.risk - b.risk);
 }

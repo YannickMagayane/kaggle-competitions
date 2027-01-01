@@ -80,6 +80,8 @@ fieldset { border: 0; padding: 0; margin: 0; } legend { padding: 0 0 0.4rem; fon
 .result { display: grid; gap: 0.8rem; } .big { font-size: 4rem; font-weight: 800; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
 .scale { position: relative; height: 12px; border-radius: 6px; margin-bottom: 1.5rem; background: linear-gradient(90deg, #b9dfd3, #ffc145 50%, #d9634b); }
 .scale i { position: absolute; top: -5px; width: 6px; height: 22px; margin-left: -3px; border-radius: 3px; background: var(--ink); transition: left 0.25s; }
+.scale em { position: absolute; top: 0; height: 12px; background: repeating-linear-gradient(135deg, rgb(255 255 255 / 0.65) 0 4px, transparent 4px 8px); transition: left 0.25s, width 0.25s; }
+.move { margin: 0; font-size: 0.95rem; color: var(--soft); } .move strong { color: var(--ink); } .move .better { color: var(--leaf); } .move .worse { color: #b23a25; }
 .scale b { position: absolute; top: 16px; transform: translateX(-50%); font-size: 0.8rem; font-weight: 500; color: var(--soft); white-space: nowrap; }
 .tips li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.45rem 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
 footer { padding: 2rem 0 3rem; color: var(--soft); font-size: 0.95rem; } footer p { max-width: 75ch; }
@@ -173,6 +175,7 @@ nav svg, .live { display: none; }
   /* For shelters: the risk stays in view while they type */
   .live { display: grid; grid-template-columns: auto 1fr auto; gap: 0.9rem; align-items: center; position: sticky; z-index: 3; top: 0.6rem; margin-top: -1.6rem; padding: 0.75rem 1.1rem; border-radius: 18px;
     background: var(--card); border: 1px solid var(--line); box-shadow: 0 10px 24px -14px rgb(22 48 43 / 0.5); font-size: 0.92rem; }
+  .live small { grid-column: 1 / -1; margin-top: -0.35rem; color: var(--soft); }
   .live .scale { margin: 0; } .live strong { font: 800 1.5rem/1 "Bricolage Grotesque Variable", sans-serif; min-width: 3.2rem; text-align: right; font-variant-numeric: tabular-nums; }
   .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem 0.8rem; } .panel { padding: 1.2rem; }
   .mine .portrait { height: 190px; } .next .button { flex: 1; justify-content: center; }

@@ -1,7 +1,7 @@
 {
  "notebook": "https://www.kaggle.com/code/yannickmagayane/petfinder-adoption-risk",
- "app_auc": 0.7532626760253159,
- "app_top": 0.6457638425617078,
+ "app_auc": 0.7535999685902781,
+ "app_top": 0.6404269513008672,
  "best_auc": 0.800954196097832,
  "best_top": 0.7264843228819213
 }

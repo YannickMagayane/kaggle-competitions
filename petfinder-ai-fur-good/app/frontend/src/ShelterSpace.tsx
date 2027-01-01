@@ -1,5 +1,6 @@
 import { type FormEvent, useEffect, useState } from "react";
 import { addPet, getSession, signIn, signOut } from "./api";
+import { LiveRisk, useLastChange } from "./LiveRisk";
 import { MyListings } from "./MyListings";
 import { PetCard } from "./PetCard";
 import { BREEDS, type Facts, ideas, MIXED, reasons, risk } from "./risk";
@@ -80,6 +81,7 @@ export function ShelterSpace() {
       <select value={pet[key]} onChange={(e) => choose(key, Number(e.target.value))}>{options.map((o, i) => <option key={o} value={i + 1}>{o}</option>)}</select>
     </label>);
   const [publishing, setPublishing] = useState(false);
+  const last = useLastChange(pet);
   const now = risk(pet);
   const why = reasons(pet);
   const tips = ideas(pet);
@@ -90,10 +92,11 @@ export function ShelterSpace() {
         <h1>Will this pet wait long?</h1>
         <p>Describe a pet. The estimate updates as you type, on your own device: nothing is sent. No account needed.</p>
       </section>
-      <div className="live" aria-hidden="true"><span>Risk now</span><div className="scale"><i style={{ left: `${now * 100}%` }} /></div><strong>{percent(now)}</strong></div>
+      <LiveRisk pet={pet} last={last} short />
       <div className="split">
         <section className="panel" aria-label="The pet">
           <label className="field wide">Name<input value={pet.name} maxLength={40} onChange={(e) => set("name", e.target.value)} /></label>
+          <label className="field wide">Description<textarea rows={4} maxLength={3000} value={pet.description} onChange={(e) => set("description", e.target.value)} /></label>
           <div className="fields">
             {choice(CHOICES[0])}
             <label className="field">Breed
@@ -111,13 +114,11 @@ export function ShelterSpace() {
           </div>
           {pet.breed !== MIXED && <label className="check"><input type="checkbox" checked={pet.mixed_breed} onChange={(e) => set("mixed_breed", e.target.checked)} />Mixed with another breed</label>}
           <label className="check"><input type="checkbox" checked={pet.has_video} onChange={(e) => set("has_video", e.target.checked)} />The listing has a video</label>
-          <label className="field wide">Description<textarea rows={5} maxLength={3000} value={pet.description} onChange={(e) => set("description", e.target.value)} /></label>
         </section>
         <div className="stack side">
           <section className="panel result" aria-live="polite">
             <h2>Risk of waiting over 100 days</h2>
-            <p className="big">{percent(now)}</p>
-            <div className="scale"><i style={{ left: `${now * 100}%` }} /><b style={{ left: "28%" }}>average 28 %</b></div>
+            <LiveRisk pet={pet} last={last} />
             {why.length > 0 && <><h3>What raises it</h3><ul className="tags">{why.map((r) => <li key={r}>{r}</li>)}</ul></>}
             <h3>What could help</h3>
             {tips.length ? <ul className="tips">{tips.map((t) => <li key={t.label}><span>{t.label}</span><strong>{percent(t.risk)}</strong></li>)}</ul>

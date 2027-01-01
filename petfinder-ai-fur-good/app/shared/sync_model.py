@@ -5,6 +5,7 @@ Nothing is replaced unless the new files hold every input that the app computes.
 """
 import json
 import math
+import re
 import subprocess
 import sys
 import urllib.request
@@ -38,6 +39,10 @@ def check(model):
     known = set(inputs(json.loads((HERE / "risk_cases.json").read_text())[0]["pet"]))
     if set(model["inputs"]) != known or set(model["breeds"]) != {b for names in BREEDS.values() for b in names}:
         sys.exit("The notebook's model uses other inputs than the app: update pets/risk.py, risk.ts and breeds.json first.")
+
+    words = model.get("words", [])
+    if not 500 <= len(words) <= 10_000 or not all(isinstance(w, str) and re.fullmatch(r"[a-z]{2,30}", w) for w in words):
+        sys.exit("The notebook's word list is invalid.")
 
     def valid(node, depth=0):
         if not isinstance(node, list):

@@ -6,7 +6,7 @@
 
 - **Problem:** estimate the price of a listing from its city, place, size, room type and ratings.
 - **Model:** blend of sixteen models: LightGBM, XGBoost, CatBoost and two neural networks.
-- **Result:** cross-validation RMSE 102.09, public score 93.89 (January 1, 2027).
+- **Result:** cross-validation RMSE 102.07, public score 93.89 (January 1, 2027).
 - **Tools:** Python, LightGBM, XGBoost, CatBoost, scikit-learn, pandas, SciPy.
 
 ## Data
@@ -40,7 +40,8 @@ Out-of-fold RMSE on the 192,681 training rows:
 | CatBoost, log price, place prices | 103.24 |
 | XGBoost, price, place prices | 103.26 |
 | Blend of the first eleven models | 102.17 |
-| **Blend of the sixteen models** | **102.09** |
+| Blend of the sixteen models | 102.09 |
+| **Nine models, averaged over seeds (version 4)** | **102.07** |
 
 Ten of the sixteen models keep a weight in the blend, the two networks included.
 
@@ -57,7 +58,7 @@ Checked, and it is not a leak or a bug: a model cannot tell training rows from t
 - Facts about the surroundings, without prices: number of listings nearby, distance to them, their average profile, difference from them. Each group adds 0.13 to 0.26 to the RMSE of a small LightGBM, on two folds.
 - Simpler or more random trees, weights that favour expensive listings, and a second model that corrects the mean: worse, or too small a gain to be sure.
 
-The mean of three seeds lowered the RMSE by 0.15 on the same two folds. Version 4, now running, uses it: the nine most useful models, each trained with five seeds, or eight for the networks.
+The mean of three seeds lowered the RMSE by 0.15 on the same two folds. Version 4 uses it, for a small gain on the whole blend and the same public score (93.89): the nine most useful models, each trained with five seeds, or eight for the networks.
 
 ## Run it
 

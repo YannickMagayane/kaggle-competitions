@@ -1,6 +1,7 @@
 """Risk of waiting more than 100 days. Same computation as frontend/src/risk.ts: shared/risk_cases.json checks both."""
 import json
 import math
+import re
 from functools import lru_cache
 from pathlib import Path
 
@@ -15,6 +16,16 @@ def model():
     return json.loads((SHARED / "risk_model.json").read_text())
 
 
+@lru_cache
+def known_words():
+    return frozenset(model()["words"])
+
+
+def real_words(text):
+    """Different real words of a text: those that many rescuers use. Repeated or random letters count for nothing."""
+    return len(set(re.findall(r"[a-z]{2,}", text.lower())) & known_words())
+
+
 def inputs(pet):
     """pet: dict with the API's field names. Returns the inputs with the names used in training."""
     name = pet["name"].strip().lower()
@@ -23,7 +34,7 @@ def inputs(pet):
         "Vaccinated": pet["vaccinated"], "Dewormed": pet["dewormed"], "Sterilized": pet["sterilized"], "Health": pet["health"],
         "Color1": pet["color"], "Age": pet["age_months"], "Fee": pet["fee"], "Photos": pet["photos"],
         "has_video": int(pet["has_video"]), "Quantity": pet["quantity"], "mixed_breed": int(pet["mixed_breed"] or pet["breed"] == MIXED),
-        "named": int(len(name) > 1 and "no name" not in name), "Words": len(pet["description"].split()),
+        "named": int(len(name) > 1 and "no name" not in name), "KnownWords": real_words(pet["description"]),
         "n_colors": pet["colors"], "breed": pet["breed"],
     }
 

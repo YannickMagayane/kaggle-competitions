@@ -88,13 +88,13 @@ def test_useful_vectors_improve_the_risk(listings):
 
 
 def test_the_exported_model_gives_the_same_risk(listings):
-    X, y = r.features(listings), (listings["AdoptionSpeed"] == 4).to_numpy(int)
+    X, y = r.features(listings, r.vocabulary(listings)), (listings["AdoptionSpeed"] == 4).to_numpy(int)
     expected = r.AppTrees().fit(X, y).predict_proba(X)[:, 1]
     np.testing.assert_allclose(r.score_exported(r.export(listings), X), expected, atol=1e-3)
 
 
 def test_a_more_complete_listing_never_looks_worse(listings):
-    X, model = r.features(listings), r.export(listings)
+    X, model = r.features(listings, r.vocabulary(listings)), r.export(listings)
     before = r.score_exported(model, X)
     for column in r.NEVER_RAISE:
         assert (r.score_exported(model, X.assign(**{column: X[column] + 1})) <= before + 1e-9).all()
@@ -119,3 +119,11 @@ def test_a_better_order_helps_more_pets_that_wait(listings):
     assert reach["app"]["mean"] > reach["random"]["mean"] > reach["blend"]["mean"]
     assert set(money["groups"]) == {"not_vaccinated", "not_sterilised", "over_one_year", "dogs", "cats"}
     assert money["groups"]["dogs"]["listings"] + money["groups"]["cats"]["listings"] == len(listings)
+
+
+def test_only_real_different_words_count(listings):
+    frame = listings.copy()
+    frame["RescuerID"] = [f"r{i % 20}" for i in range(len(frame))]
+    frame["Description"] = ["gentle dog"] * (len(frame) - 2) + ["dog DOG dog zzzz qqqq", "zzzz"]
+    assert r.vocabulary(frame) == ["dog", "gentle"]
+    assert r.features(frame, r.vocabulary(frame))["KnownWords"].tolist()[-3:] == [2, 1, 0]

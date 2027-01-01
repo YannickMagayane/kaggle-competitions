@@ -8,7 +8,7 @@
 | **Notebook** | [petfinder-adoption-risk](https://www.kaggle.com/code/yannickmagayane/petfinder-adoption-risk) |
 | **Code** | [kaggle-competitions/petfinder-ai-fur-good/app](https://github.com/YannickMagayane/kaggle-competitions/tree/main/petfinder-ai-fur-good/app) |
 | **Data** | 14,993 past listings |
-| **Model** | AUC 0.753 in the app, 0.801 for the full blend |
+| **Model** | AUC 0.754 in the app, 0.801 for the full blend |
 | **Effect** | With money for 10 pets out of 100, our order reaches 6.4 that really wait. A random order, 2.7 |
 | **Inference cost** | Zero: it runs in the browser |
 
@@ -42,7 +42,7 @@ The same rescuer often posts many pets, so folds are grouped by rescuer. Every s
 |:---|---:|---:|
 | Rule on age only | 0.618 | 38% |
 | Linear | 0.717 | 58% |
-| **Small trees, used in the app** | **0.753** | **65%** |
+| **Small trees, used in the app** | **0.754** | **64%** |
 | LightGBM, without photos | 0.758 | 67% |
 | LightGBM with photo and text vectors | 0.789 | 70% |
 | Blend of all models | 0.801 | 73% |
@@ -90,7 +90,7 @@ This measures who gets the money, not whether people give more.
 
 ## 4. From the notebook to the product
 
-The app runs 200 small trees in the visitor's browser: 13 KB once compressed. They use only the answers of the form. Adding the breed to it moved the AUC from 0.717 to 0.753, more than any tuning did. The trees are built so that more photos, more words, a name or a video can never raise the risk. The blend needs real photos and a GPU: it shows what a nightly ranking could add, and is not in the app.
+The app runs 200 small trees in the visitor's browser: 19 KB once compressed. They use only the answers of the form. Adding the breed to it moved the AUC from 0.717 to 0.753, more than any tuning did. Only different real words of the description count, so random or repeated letters change nothing. This kept the score and closed an easy way to cheat. The bar also shows where the risk was before the last answer, and what past listings say about it. The trees are built so that more photos, more words, a name or a video can never raise the risk. The blend needs real photos and a GPU: it shows what a nightly ranking could add, and is not in the app.
 
 The server computes the risk again when a pet is saved, so nobody can send a false one. Forty shared examples check that the browser and the server agree to nine decimals. Every night, the app takes the latest model from the notebook, runs its tests, and goes online only if they pass.
 

@@ -9,6 +9,7 @@ used: no rescuer identity and no listing history, so the same model works for a 
 - Output: metrics.json, out-of-fold predictions, and the small tree model of the app as JSON, which can run in the browser.
 """
 import json
+import re
 from pathlib import Path
 
 import numpy as np
@@ -29,10 +30,10 @@ MORE_CATEGORIES = ["State", "Breed2", "Color2", "Color3"]  # only for the trees:
 # The app's model: only what its form asks. Breeds with fewer than 40 listings count as 0, "other".
 APP_BREEDS = [20, 69, 78, 103, 109, 128, 141, 152, 179, 189, 195, 205, 213, 218, 307,
               243, 247, 254, 264, 265, 266, 283, 285, 292, 299, 303, 306]
-APP_NUMBERS = ["Age", "Fee", "Photos", "has_video", "Quantity", "mixed_breed", "named", "Words", "n_colors"]
+APP_NUMBERS = ["Age", "Fee", "Photos", "has_video", "Quantity", "mixed_breed", "named", "KnownWords", "n_colors"]
 APP_INPUTS = [*CATEGORIES, *APP_NUMBERS, "breed"]
-APP_ONLY = ["Age", "Fee", "Photos", "Words", "breed"]  # already in the other models under another form
-NEVER_RAISE = ["Photos", "Words", "named", "has_video"]  # a more complete listing must never look worse in the app
+APP_ONLY = ["Age", "Fee", "Photos", "KnownWords", "breed"]  # already in the other models under another form
+NEVER_RAISE = ["Photos", "KnownWords", "named", "has_video"]  # a more complete listing must never look worse in the app
 FOLDS, SEED = 5, 42
 ROUNDS = {"trees": 300, "speed_trees": 250, "cat": 900, "app": 200}  # fixed in advance, no early stopping
 
@@ -128,7 +129,26 @@ def text_vectors(texts):
     return vectors / np.linalg.norm(vectors, axis=1, keepdims=True)
 
 
-def features(frame):
+def words_of(text):
+    """The different words of a text, in Latin letters. Same rule as in the app."""
+    return set(re.findall(r"[a-z]{2,}", text.lower()))
+
+
+def vocabulary(frame, listings=30, rescuers=15):
+    """Words that many rescuers use. The app counts only these, so repeated or random letters never lower a risk.
+
+    The target is not used here. Words of a few rescuers, such as names, are left out.
+    """
+    seen, who = {}, {}
+    for text, rescuer in zip(frame["Description"].fillna(""), frame["RescuerID"], strict=True):
+        for word in words_of(text):
+            seen[word] = seen.get(word, 0) + 1
+            who.setdefault(word, set()).add(rescuer)
+    return sorted(w for w, n in seen.items() if n >= listings and len(who[w]) >= rescuers)
+
+
+def features(frame, known=()):
+    """One row per listing. known: the words that count, from vocabulary()."""
     X = frame[CATEGORIES].astype(str)
     text = frame["Description"].fillna("")
     name = frame["Name"].fillna("").str.lower()
@@ -148,7 +168,9 @@ def features(frame):
         X[c] = frame[c].astype(int)
     X["Breed1"], X["Description"] = frame["Breed1"].astype(int), text
     X["Age"], X["Fee"], X["Photos"] = (frame[c].astype(float) for c in ("Age", "Fee", "PhotoAmt"))
-    X["Words"], X["breed"] = text.str.split().str.len().astype(float), X["Breed1"].where(X["Breed1"].isin(APP_BREEDS), 0)
+    known = set(known)
+    X["KnownWords"] = text.map(lambda t: len(words_of(t) & known)).astype(float)
+    X["breed"] = X["Breed1"].where(X["Breed1"].isin(APP_BREEDS), 0)
     return X.join(writing(text))
 
 
@@ -297,7 +319,8 @@ def shorten(vectors, tr, size=24):
 
 def evaluate(frame, models=MODELS, vectors=None):
     """Out-of-fold risk of every model. vectors: {name: array}, one row per listing. Returns (target, {name: risk})."""
-    X, y = features(frame), (frame["AdoptionSpeed"] == 4).to_numpy(int)
+    words = vocabulary(frame)
+    X, y = features(frame, words), (frame["AdoptionSpeed"] == 4).to_numpy(int)
     speed = frame["AdoptionSpeed"].to_numpy(int)
     if vectors:
         models = {**models, "dense": Dense, "trees_deep": Trees, "speed_trees_deep": SpeedTrees}
@@ -327,7 +350,8 @@ def export(frame):
     A split is [input, limit, left, right, mean]. Left when the value is at most the limit, or is in it for a list of breeds.
     mean is the average score of the listings that reach the split: the app uses it to explain a risk. A leaf is its score.
     """
-    X, y = features(frame), (frame["AdoptionSpeed"] == 4).to_numpy(int)
+    words = vocabulary(frame)
+    X, y = features(frame, words), (frame["AdoptionSpeed"] == 4).to_numpy(int)
 
     def walk(node):
         if "leaf_value" in node:
@@ -339,7 +363,7 @@ def export(frame):
         return [APP_INPUTS[node["split_feature"]], limit, left, right, round((means[0] * a + means[1] * b) / (a + b), 5)], a + b
 
     trees = [walk(t["tree_structure"])[0] for t in AppTrees().fit(X, y).model.dump_model()["tree_info"]]
-    return {"inputs": APP_INPUTS, "breeds": APP_BREEDS, "trees": trees}
+    return {"inputs": APP_INPUTS, "breeds": APP_BREEDS, "words": words, "trees": trees}
 
 
 def facts(frame):
@@ -425,7 +449,7 @@ def main():
                   "auc": float(roc_auc_score(y[m], p[m]))} for g, m in groups.items()}
     print(pd.DataFrame(errors).T.round(3).to_string())
     model = export(frame)
-    X = features(frame)
+    X = features(frame, vocabulary(frame))
     gap = np.abs(score_exported(model, X) - AppTrees().fit(X, y).predict_proba(X)[:, 1]).max()
     assert gap < 1e-3, gap
     Path("model.json").write_text(json.dumps(model, separators=(",", ":")))

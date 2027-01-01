@@ -43,7 +43,7 @@ The model is meant to be small enough to run in the browser, so each prediction 
 | Rule on age only | 0.618 | 38 % |
 | Linear | 0.717 | 58 % |
 | Linear with the words of the description | 0.728 | 62 % |
-| **Small trees, used in the app** | **0.753** | **65 %** |
+| **Small trees, used in the app** | **0.754** | **64 %** |
 | LightGBM, without photos | 0.758 | 67 % |
 | Photo and text vectors only | 0.767 | 66 % |
 | LightGBM with photo and text vectors | 0.789 | 70 % |

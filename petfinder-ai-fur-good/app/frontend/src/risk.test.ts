@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import cases from "../../shared/risk_cases.json";
-import { ideas, reasons, risk } from "./risk";
+import { ideas, realWords, reasons, risk } from "./risk";
 
 test("same risk as the server", () => {
   for (const c of cases) expect(risk(c.pet)).toBeCloseTo(c.risk, 9);
@@ -20,6 +20,12 @@ test("more photos or words never raise the risk", () => {
     for (let photos = 1; photos <= 30; photos++) expect(risk({ ...pet, photos })).toBeLessThanOrEqual(risk({ ...pet, photos: photos - 1 }) + 1e-9);
     expect(risk({ ...pet, description: "word ".repeat(80) })).toBeLessThanOrEqual(risk(pet) + 1e-9);
   }
+});
+
+test("only different real words count", () => {
+  expect(realWords("dog DOG dog zzzz aaa aaa")).toBe(1);
+  const pet = { ...cases[0].pet, description: "" };
+  expect(risk({ ...pet, description: "aaa ".repeat(200) })).toBe(risk(pet));
 });
 
 test("reasons are short and limited", () => {

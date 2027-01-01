@@ -16,7 +16,9 @@ for _ in range(40):
            "colors": rng.randint(1, 3), "mixed_breed": rng.random() < 0.5, "vaccinated": rng.randint(1, 3), "dewormed": rng.randint(1, 3),
            "sterilized": rng.randint(1, 3), "health": rng.randint(1, 3), "quantity": rng.choice([1, 2, 20]), "fee": rng.choice([0, 50, 3000]),
            "photos": rng.choice([0, 1, 30]), "has_video": rng.random() < 0.3, 
-           "description": rng.choice(["", "Sweet  dog\nlooking for a home", "可爱 cat"])}
+           "description": rng.choice([
+               "", "Sweet  dog\nlooking for a home", "dog DOG dog zzzz",
+               "He is playful, loves children and sleeps well. Please call me to adopt.", "可爱 cat"])}
     pet["breed"] = rng.choice([0, *BREEDS[pet["species"]]])
     cases.append({"pet": pet, "risk": risk(pet)})
 cases.sort(key=lambda c: c["pet"]["name"] != "Milo")
