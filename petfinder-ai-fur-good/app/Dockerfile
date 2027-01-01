@@ -4,7 +4,8 @@ COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY frontend/ ./
 COPY shared/ ../shared/
-RUN npm run build
+# The engine of the networks comes from a CDN (network.ts): no need to ship it.
+RUN npm run build && rm -f dist/assets/*.wasm
 
 FROM python:3.12-slim
 LABEL app=parrain-animal
