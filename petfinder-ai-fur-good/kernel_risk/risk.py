@@ -156,7 +156,7 @@ def blend(risks, y, groups, seed=7):
     return out
 
 
-MODELS =
+def evaluate(frame, models=MODELS):
     """Out-of-fold risk of every model. Returns (target, {name: risk})."""
     X, y = features(frame), (frame["AdoptionSpeed"] == 4).to_numpy(int)
     speed = frame["AdoptionSpeed"].to_numpy(int)
