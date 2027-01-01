@@ -35,6 +35,13 @@ def test_writing_handles_empty_and_foreign_text():
     assert w["capitals"].tolist()[:2] == [0, 5 / 9] and w["other_alphabet"].iloc[2] == 1
 
 
+def test_photos_are_sorted_and_limited(tmp_path):
+    for name in ("a-10", "a-2", "a-1", "c-1", "z-1"):
+        (tmp_path / f"{name}.jpg").touch()
+    paths, owners = r.photo_files(tmp_path, ["a", "b", "c"], most=2)
+    assert [p.stem for p in paths] == ["a-1", "a-2", "c-1"] and owners.tolist() == [0, 0, 2]
+
+
 def test_the_model_beats_the_baselines(listings):
     y, risks = r.evaluate(listings, {m: r.MODELS[m] for m in ("linear", "trees", "speed_trees")})
     assert min(r.measure(y, risks[m])["auc"] for m in ("linear", "trees", "speed_trees")) > 0.6 > r.measure(y, risks["constant"])["auc"]

@@ -44,6 +44,20 @@ def writing(text):
     }).astype(float)
 
 
+def photo_files(folder, pets, most=4):
+    """First photos of each pet, in order. Returns (paths, index of the pet of each path)."""
+    found = {}
+    for path in Path(folder).glob("*.jpg"):
+        pet, _, number = path.stem.rpartition("-")
+        found.setdefault(pet, []).append((int(number), path))
+    paths, owners = [], []
+    for i, pet in enumerate(pets):
+        for _, path in sorted(found.get(pet, []))[:most]:
+            paths.append(path)
+            owners.append(i)
+    return paths, np.array(owners, dtype=int)
+
+
 def features(frame):
     X = frame[CATEGORIES].astype(str)
     text = frame["Description"].fillna("")
