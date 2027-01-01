@@ -27,7 +27,8 @@ NUMBERS = ["log_age", "baby", "log_fee", "free", "log_photos", "no_photo", "has_
            "named", "log_words", "n_colors"]
 MORE_CATEGORIES = ["State", "Breed2", "Color2", "Color3"]  # only for the trees: the app's linear model stays small
 # The app's model: only what its form asks. Breeds with fewer than 40 listings count as 0, "other".
-APP_BREEDS = [20, 69, 78, 103, 109, 128, 141, 152, 179, 189, 195, 205, 213, 218, 307, 243, 247, 254, 264, 265, 266, 283, 285, 292, 299, 303, 306]
+APP_BREEDS = [20, 69, 78, 103, 109, 128, 141, 152, 179, 189, 195, 205, 213, 218, 307,
+              243, 247, 254, 264, 265, 266, 283, 285, 292, 299, 303, 306]
 APP_NUMBERS = ["Age", "Fee", "Photos", "has_video", "Quantity", "mixed_breed", "named", "Words", "n_colors"]
 APP_INPUTS = [*CATEGORIES, *APP_NUMBERS, "breed"]
 APP_ONLY = ["Age", "Fee", "Photos", "Words", "breed"]  # already in the other models under another form

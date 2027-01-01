@@ -53,8 +53,9 @@ def test_mean_per_pet_ignores_length_and_handles_missing_photos():
 
 
 def test_the_model_beats_the_baselines(listings):
-    y, risks = r.evaluate(listings, {m: r.MODELS[m] for m in ("linear", "trees", "speed_trees", "app")})
-    assert min(r.measure(y, risks[m])["auc"] for m in ("linear", "trees", "speed_trees", "app")) > 0.6 > r.measure(y, risks["constant"])["auc"]
+    names = ("linear", "trees", "speed_trees", "app")
+    y, risks = r.evaluate(listings, {m: r.MODELS[m] for m in names})
+    assert min(r.measure(y, risks[m])["auc"] for m in names) > 0.6 > r.measure(y, risks["constant"])["auc"]
 
 
 def test_the_blend_never_learns_from_the_row_it_scores(listings):
