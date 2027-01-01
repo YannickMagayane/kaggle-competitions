@@ -103,6 +103,23 @@ def photo_vectors(paths, owners, n):
     return {name: mean_per_pet(np.concatenate(v), owners, n) for name, v in out.items()}
 
 
+def text_vectors(texts):
+    """Describes names and descriptions with a multilingual network: many are in Malay or Chinese."""
+    import torch
+    from transformers import AutoModel, AutoTokenizer
+
+    name = "intfloat/multilingual-e5-base"
+    tokenizer, model, out = AutoTokenizer.from_pretrained(name), AutoModel.from_pretrained(name).cuda().eval(), []
+    with torch.no_grad(), torch.autocast("cuda", dtype=torch.float16):
+        for i in range(0, len(texts), 64):
+            batch = tokenizer([f"query: {t}" for t in texts[i:i + 64]], padding=True, truncation=True, max_length=256,
+                              return_tensors="pt").to("cuda")
+            h, mask = model(**batch).last_hidden_state.float(), batch["attention_mask"][..., None]
+            out.append(((h * mask).sum(1) / mask.sum(1)).cpu().numpy())
+    vectors = np.concatenate(out)
+    return vectors / np.linalg.norm(vectors, axis=1, keepdims=True)
+
+
 def features(frame):
     X = frame[CATEGORIES].astype(str)
     text = frame["Description"].fillna("")
