@@ -17,7 +17,8 @@
 
 `kernel_models/train.py` runs on Kaggle with a GPU:
 
-- eleven LightGBM, XGBoost and CatBoost models on the same five folds, most of them on the log price;
+- LightGBM, XGBoost and CatBoost models on the same five folds, most of them on the log price;
+- second version, now running: two neural networks and three LightGBM variants that learn a power of the price or use deeper trees;
 - mean price per place (exact point, block, area...), computed inside each training fold;
 - fixed numbers of rounds, no early stopping, so no score is tuned on its own validation fold;
 - a blend with non-negative weights, scored on a different split than the one used to fit them.
@@ -26,7 +27,7 @@ Only my own models are used, no public predictions.
 
 ## Results
 
-Out-of-fold RMSE on the 192,681 training rows:
+First version, eleven models. Out-of-fold RMSE on the 192,681 training rows:
 
 | Model | RMSE |
 |---|---|

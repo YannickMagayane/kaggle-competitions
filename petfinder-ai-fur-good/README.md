@@ -21,8 +21,9 @@ The model is meant to be small enough to run in the browser, so each prediction 
 | Part | State |
 |---|---|
 | Waiting-risk model (`kernel_risk/`) | second version done, AUC 0.801 |
-| Web app with simulated payments | to do |
-| Live demo, video and writeup | to do |
+| Web app with simulated payments (Django, React, Docker) | first version online, code published with the submission |
+| Nightly link from the notebook to the app | done |
+| Video and writeup | to do |
 
 ## The model
 
@@ -52,7 +53,15 @@ The model is meant to be small enough to run in the browser, so each prediction 
 - The weakest group is pets without a photo: 341 listings, AUC 0.685.
 - The first version, without photos, scored 0.758.
 
-`kernel_risk/metrics.json` holds every score, and `kernel_risk/model.json` the linear model for the app. The blend needs a GPU, so the app can use it for a nightly ranking and keep the linear model for instant answers.
+The notebook also exports totals, without any listing (`facts.json`). Share of pets still waiting after 100 days:
+
+| Photos in the listing | None | 1 | 2 to 3 | 4 to 5 | 6 or more |
+|---|---|---|---|---|---|
+| Still waiting | 62 % | 33 % | 29 % | 26 % | 18 % |
+
+These totals show what goes together, not what causes it.
+
+`kernel_risk/metrics.json` holds every score, and `kernel_risk/model.json` the linear model for the app. The blend needs a GPU, so the app uses the linear model for now, which answers instantly in the browser.
 
 ```bash
 # put your Kaggle username in kernel_risk/kernel-metadata.json first
