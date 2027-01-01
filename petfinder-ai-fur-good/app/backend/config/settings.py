@@ -38,9 +38,8 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "static"
 FRONTEND = BASE_DIR.parent / "frontend/dist"
-if FRONTEND.is_dir():  # built interface, served at the root of the site
+if FRONTEND.is_dir():  # files of the built interface; pets/pages.py serves its index.html
     WHITENOISE_ROOT = FRONTEND
-    WHITENOISE_INDEX_FILE = True
 USE_TZ = True
 TIME_ZONE = "UTC"
 
@@ -56,5 +55,5 @@ REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 13,  # one wide card, then full rows of three
     "NUM_PROXIES": 1,  # limits count the address that the proxy saw, not one that the visitor typed in a header
-    "DEFAULT_THROTTLE_RATES": {"sponsor": "10/min", "login": "5/min"},
+    "DEFAULT_THROTTLE_RATES": {"sponsor": "10/min", "login": "5/min", "lookup": "30/min"},
 }

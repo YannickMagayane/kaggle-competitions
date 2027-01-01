@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { getPets, type Pet } from "./api";
-import { HundredPets, WhatWeLearned } from "./Facts";
+import { HundredPets, WhatWeLearned, WhyTheOrder } from "./Facts";
 import { PetCard } from "./PetCard";
 import { SponsorDialog } from "./SponsorDialog";
 
@@ -56,9 +56,11 @@ export function Home() {
         <ol>
           <li><h3>Pick a pet</h3><p>The ones likely to wait the longest come first, with the reasons.</p></li>
           <li><h3>Fund one need</h3><p>Food, a vaccine, a sterilisation: each pet has one goal, and you see it fill up.</p></li>
-          <li><h3>Stay until the adoption</h3><p>Monthly sponsorship ends when the pet finds a home. Nobody can sponsor it after that.</p></li>
+          <li><h3>Stay until the adoption</h3><p>You read news from the shelter. When the pet finds a home, your monthly gift stops and we show you who needs help next.</p></li>
         </ol>
       </section>
+      <WhyTheOrder />
+      <section className="panel company"><div><h2>You run a company?</h2><p>Sponsor a whole group at once, such as every pet that is not vaccinated yet.</p></div><a className="button primary" href="/#/companies">See the groups</a></section>
       <WhatWeLearned />
       {chosen && <SponsorDialog pet={chosen} onClose={() => setChosen(null)}
         onPaid={(raised) => setPets((old) => old.map((p) => (p.id === chosen.id ? { ...p, raised } : p)))} />}

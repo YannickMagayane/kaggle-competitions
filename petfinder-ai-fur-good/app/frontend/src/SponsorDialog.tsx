@@ -1,6 +1,7 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { type Pet, sponsorPet } from "./api";
 import { amounts } from "./goal";
+import { saveKeys } from "./mine";
 
 /** Form for a simulated payment. */
 export function SponsorDialog({ pet, onClose, onPaid }: { pet: Pet; onClose: () => void; onPaid: (raised: number) => void }) {
@@ -25,6 +26,7 @@ export function SponsorDialog({ pet, onClose, onPaid }: { pet: Pet; onClose: () 
     setError("");
     try {
       const { raised } = await sponsorPet(pet.id, { key: key.current, amount, monthly, sponsor: String(form.get("sponsor")), website: String(form.get("website")) });
+      saveKeys(key.current);
       onPaid(raised);
       setState("done");
     } catch (e) {
@@ -39,7 +41,8 @@ export function SponsorDialog({ pet, onClose, onPaid }: { pet: Pet; onClose: () 
         <div className="stack">
           <h2 id="sponsor-title">{pet.name} has a new sponsor</h2>
           <p>RM {amount}{monthly ? " a month" : ""} goes to {pet.shelter} for: {pet.need.toLowerCase()}. This is a demo, so no money moved.</p>
-          <button className="primary" onClick={() => dialog.current?.close()}>Back to the pets</button>
+          <p>The shelter writes news about {pet.name}. You can read it without an account.</p>
+          <div className="row"><a className="button primary" href="/#/my">Follow {pet.name}</a><button onClick={() => dialog.current?.close()}>Back to the pets</button></div>
         </div>
       ) : (
         <form onSubmit={send} className="stack">

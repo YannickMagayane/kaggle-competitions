@@ -20,11 +20,15 @@ One Docker container serves both the built interface (WhiteNoise) and the API (G
 | `backend/pets/risk.py` | The model on the server |
 | `backend/pets/serializers.py` | Checks on what the API receives |
 | `backend/pets/views.py` | The API |
+| `backend/pets/groups.py` | Groups for companies, and how their money is shared out |
+| `backend/pets/pages.py` | The interface's page, with the preview of a shared link |
 | `backend/pets/management/commands/` | `seed_demo`: made-up pets. `refresh_risks`: computes saved risks again |
 | `frontend/src/risk.ts` | The model in the browser, the reasons and the ideas |
 | `frontend/src/api.ts` | Calls to the API, with readable error messages |
 | `frontend/src/Home.tsx`, `SponsorDialog.tsx` | Page for sponsors |
-| `frontend/src/ShelterSpace.tsx` | Page for shelters |
+| `frontend/src/ShelterSpace.tsx`, `MyListings.tsx` | Page for shelters: estimate, listings, news |
+| `frontend/src/PetPage.tsx`, `MyPets.tsx`, `Companies.tsx` | Shared page of a pet, news for a sponsor, gifts of companies |
+| `tools/share_images.py` | Draws the images of `frontend/public/share/` |
 | `frontend/src/PetCard.tsx`, `Portrait.tsx` | A pet as sponsors see it, drawn from its facts |
 | `frontend/src/Facts.tsx` | Charts of the data totals |
 | `shared/` | Model, scores, totals, and examples that both sides must score the same way |
@@ -36,6 +40,8 @@ One Docker container serves both the built interface (WhiteNoise) and the API (G
 - **Ideas are comparisons.** "What could help" is the estimate for the same listing with one change. It reflects past listings and does not prove a cause, and the page says so.
 - **Payments are simulated.** The browser sends a key with each payment. Sending the same key again returns the first payment, so a retry never counts twice.
 - **One server process.** The limits on payments and sign-ins are counted in memory. With several processes, they would need a shared cache such as Redis.
+- **No account for sponsors.** The random key of a payment opens its news. The browser keeps it, and a private link carries it after `#`, a part that browsers never send to a server.
+- **The model decides where the money goes.** Companies pay for a group, and the highest risks are served first. The notebook measures what this order changes (`money` in `shared/facts.json`).
 - **SQLite.** Enough for a demo with one process, with nothing else to run. Move to PostgreSQL before real use.
 - **No listing from the competition.** Its rules forbid sharing the data, so the pets are made up and only totals are shown.
 

@@ -358,6 +358,30 @@ def facts(frame):
     return out
 
 
+def who_gets_help(frame, y, risks, site=100, funded=10, rounds=2000):
+    """What the order of the pets changes for the money. Uses out-of-fold risks only.
+
+    reach: on random sites of 100 pets with money for 10, how many of the 10 really wait over 100 days, per order.
+    groups: the groups that a company can sponsor in the app, and the share that waits among its tenth judged most at risk.
+    """
+    rng, n = np.random.default_rng(0), len(y)
+    orders = {"random": rng.random(n), "oldest first": frame["Age"] + rng.random(n) / 10, "app": risks["app"], "blend": risks["blend"]}
+    sites = [rng.choice(n, site, replace=False) for _ in range(rounds)]
+    reach = {}
+    for name, order in orders.items():
+        order = np.asarray(order)
+        hits = [y[s[np.argsort(-order[s])[:funded]]].sum() for s in sites]
+        reach[name] = {"mean": float(np.mean(hits)), "low": float(np.percentile(hits, 2.5)), "high": float(np.percentile(hits, 97.5))}
+    masks = {"not_vaccinated": frame["Vaccinated"] == 2, "not_sterilised": frame["Sterilized"] == 2, "over_one_year": frame["Age"] > 12,
+             "dogs": frame["Type"] == 1, "cats": frame["Type"] == 2}
+    groups = {}
+    for name, mask in masks.items():
+        rows = np.flatnonzero(mask)
+        top = rows[np.argsort(-np.asarray(risks["app"])[rows])[:max(1, len(rows) // 10)]]
+        groups[name] = {"listings": len(rows), "share": float(y[rows].mean()), "top": float(y[top].mean())}
+    return {"site": site, "funded": funded, "reach": reach, "groups": groups}
+
+
 def score_exported(model, X):
     """Same computation as the app. Used to check the export."""
     def score(node, row):
@@ -406,7 +430,11 @@ def main():
     assert gap < 1e-3, gap
     Path("model.json").write_text(json.dumps(model, separators=(",", ":")))
     Path("metrics.json").write_text(json.dumps({"best": best, "models": table.to_dict("index"), "groups": errors}, indent=1, default=float))
-    Path("facts.json").write_text(json.dumps(facts(frame), indent=1))
+    money = who_gets_help(frame, y, risks)
+    print(f"really waiting among {money['funded']} pets helped out of {money['site']}:")
+    print(pd.DataFrame(money["reach"]).T.round(2).to_string())
+    print(pd.DataFrame(money["groups"]).T.round(3).to_string())
+    Path("facts.json").write_text(json.dumps({**facts(frame), "money": money}, indent=1))
     pd.DataFrame({"PetID": frame["PetID"], "waits": y, **risks}).to_csv("oof.csv", index=False)
     print(f"best: {best} | CV AUC {table.loc[best, 'auc']:.4f}")
     print("DONE")

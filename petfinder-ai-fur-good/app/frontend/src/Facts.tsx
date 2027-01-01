@@ -19,16 +19,32 @@ export function HundredPets() {
   );
 }
 
-function Bars({ title, rows }: { title: string; rows: { label: string; share: number; listings: number }[] }) {
+function Bars({ title, rows }: { title: string; rows: { label: string; share: number; listings?: number }[] }) {
   return (
     <div>
       <h3>{title}</h3>
       <ul className="bars">{rows.map((r) => (
-        <li key={r.label} title={`${r.listings.toLocaleString("en")} listings`}>
+        <li key={r.label} title={r.listings === undefined ? undefined : `${r.listings.toLocaleString("en")} listings`}>
           <span>{r.label}</span><i><b style={{ width: `${r.share * 100}%` }} /></i><strong>{percent(r.share)}</strong>
         </li>))}
       </ul>
     </div>
+  );
+}
+
+const { reach, site, funded } = facts.money;
+const ORDERS = [["In random order", reach.random], ["Oldest pets first", reach["oldest first"]], ["In our order", reach.app]] as const;
+
+/** What the model changes for the money, measured on past listings. */
+export function WhyTheOrder() {
+  return (
+    <section className="learned why">
+      <div className="intro">
+        <h2>Our order helps {(reach.app.mean / reach.random.mean).toFixed(1)} times more pets that really wait</h2>
+        <p>Take {site} pets and money for {funded}. In random order, {reach.random.mean.toFixed(1)} of the {funded} would wait over 100 days. In our order, {reach.app.mean.toFixed(1)}. Measured on past listings that the model had not seen.</p>
+      </div>
+      <Bars title={`Pets that really wait, among the ${funded} helped`} rows={ORDERS.map(([label, o]) => ({ label, share: o.mean / funded }))} />
+    </section>
   );
 }
 

@@ -1,5 +1,6 @@
 import { type FormEvent, useEffect, useState } from "react";
 import { addPet, getSession, signIn, signOut } from "./api";
+import { MyListings } from "./MyListings";
 import { PetCard } from "./PetCard";
 import { BREEDS, type Facts, ideas, MIXED, reasons, risk } from "./risk";
 
@@ -36,7 +37,8 @@ function Publish({ pet }: { pet: Facts }) {
     void run(() => action(form));
   };
 
-  return (
+  return (<>
+    {shelter !== null && <MyListings key={shelter} />}
     <section className="panel stack">
       <h2>{shelter ? "Publish this pet" : "Shelter account"}</h2>
       {shelter === null ? (
@@ -64,7 +66,7 @@ function Publish({ pet }: { pet: Facts }) {
       )}
       <div aria-live="polite">{message && <p className={message.ok ? "ok" : "error"}>{message.text}</p>}</div>
     </section>
-  );
+  </>);
 }
 
 /** Page for shelters: the estimate runs here, in the browser. */
@@ -88,6 +90,7 @@ export function ShelterSpace() {
         <h1>Will this pet wait long?</h1>
         <p>Describe a pet. The estimate updates as you type, on your own device: nothing is sent. No account needed.</p>
       </section>
+      <div className="live" aria-hidden="true"><span>Risk now</span><div className="scale"><i style={{ left: `${now * 100}%` }} /></div><strong>{percent(now)}</strong></div>
       <div className="split">
         <section className="panel" aria-label="The pet">
           <label className="field wide">Name<input value={pet.name} maxLength={40} onChange={(e) => set("name", e.target.value)} /></label>
@@ -125,7 +128,7 @@ export function ShelterSpace() {
             <h2>What sponsors will see</h2>
             <PetCard pet={{ ...pet, id: 0, need: "Food for a month", goal: 120, raised: 0, adopted: false, risk: now, shelter: "", city: "Your city" }} />
           </section>
-          {publishing ? <Publish pet={pet} /> : <button onClick={() => setPublishing(true)}>I have a shelter account: publish</button>}
+          {publishing ? <Publish pet={pet} /> : <button onClick={() => setPublishing(true)}>I have a shelter account: publish or write news</button>}
         </div>
       </div>
     </main>

@@ -1,6 +1,7 @@
 import json
 import uuid
 from pathlib import Path
+from unittest import mock
 
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
@@ -8,13 +9,19 @@ from django.core.management import call_command
 from django.test import TestCase
 from rest_framework.test import APIClient
 
-from pets.models import Pet, Shelter, Sponsorship
+from pets import pages
+from pets.groups import GROUPS, in_need
+from pets.models import Pet, Pledge, Shelter, Sponsorship
 from pets.risk import risk
 
 CASES = json.loads((Path(__file__).resolve().parents[3] / "shared/risk_cases.json").read_text())
 
 
 class RiskTests(TestCase):
+    def test_the_notebook_measures_the_groups_of_the_app(self):
+        facts = json.loads((Path(__file__).resolve().parents[3] / "shared/facts.json").read_text())
+        self.assertEqual(set(facts["money"]["groups"]), set(GROUPS))
+
     def test_same_risk_as_the_browser(self):
         for case in CASES:
             self.assertAlmostEqual(risk(case["pet"]), case["risk"], places=9)
@@ -111,3 +118,77 @@ class ApiTests(TestCase):
         call_command("refresh_risks", stdout=open("/dev/null", "w"))
         self.pet.refresh_from_db()
         self.assertAlmostEqual(self.pet.risk, before, places=12)
+
+    def sign_in_as_shelter(self):
+        self.client.force_authenticate(get_user_model().objects.get(username="demo-shelter"))
+
+    def test_a_sponsor_gets_the_news_and_then_another_pet(self):
+        key = str(uuid.uuid4())
+        self.pay(key=key)
+        self.sign_in_as_shelter()
+        self.assertEqual(self.client.post(f"/api/pets/{self.pet.pk}/updates/", {"text": "Saw the vet."}, format="json").status_code, 201)
+        mine, = self.client.post("/api/sponsorships/", {"keys": [key]}, format="json").json()
+        self.assertEqual((mine["amount"], mine["pet"]["updates"][0]["text"], mine["next"]), (20, "Saw the vet.", None))
+        self.assertEqual(self.client.put(f"/api/pets/{self.pet.pk}/adopted/", {"adopted": True}, format="json").status_code, 200)
+        mine, = self.client.post("/api/sponsorships/", {"keys": [key]}, format="json").json()
+        expected = in_need(species=self.pet.species).exclude(pk=self.pet.pk).first()
+        self.assertEqual((mine["pet"]["adopted"], mine["next"]["id"]), (True, expected.pk))
+
+    def test_sponsorships_need_a_valid_key(self):
+        self.pay()
+        self.assertEqual(self.client.post("/api/sponsorships/", {"keys": [str(uuid.uuid4())]}, format="json").json(), [])
+        for keys in ([], ["x"], [str(uuid.uuid4())] * 21):
+            self.assertEqual(self.client.post("/api/sponsorships/", {"keys": keys}, format="json").status_code, 400)
+
+    def test_only_the_shelter_of_a_pet_can_change_it(self):
+        other = get_user_model().objects.create_user("other")
+        Shelter.objects.create(owner=other, name="Other", city="Ipoh")
+        for user, code in ((None, 403), (other, 404)):
+            self.client.force_authenticate(user)
+            self.assertEqual(self.client.post(f"/api/pets/{self.pet.pk}/updates/", {"text": "x"}, format="json").status_code, code)
+            self.assertEqual(self.client.put(f"/api/pets/{self.pet.pk}/adopted/", {"adopted": True}, format="json").status_code, code)
+        self.assertEqual(self.client.get("/api/shelter/pets/").json(), [])
+        self.sign_in_as_shelter()
+        self.assertEqual(len(self.client.get("/api/shelter/pets/").json()), 24)
+        self.assertEqual(self.client.post(f"/api/pets/{self.pet.pk}/updates/", {"text": " "}, format="json").status_code, 400)
+
+    def pledge(self, **changes):
+        body = {"key": str(uuid.uuid4()), "group": "dogs", "company": "Kedai Demo", "asked": 300, **changes}
+        return self.client.post("/api/pledges/", body, format="json")
+
+    def test_a_company_pays_for_the_highest_risks_first_and_never_twice(self):
+        first = in_need(species=1).first()
+        key = str(uuid.uuid4())
+        answer = self.pledge(key=key)
+        self.assertEqual((answer.status_code, answer.json()["used"], answer.json()["gifts"][0]["id"]), (201, 300, first.pk))
+        self.assertEqual(answer.json()["gifts"][0]["amount"], min(300, first.goal))
+        self.assertEqual(self.pledge(key=key).status_code, 200)
+        self.assertEqual(self.pledge(key=key, asked=400).status_code, 409)
+        self.assertEqual(sum(Sponsorship.objects.values_list("amount", flat=True)), 300)
+        self.assertEqual(len(self.client.post("/api/sponsorships/", {"keys": [key]}, format="json").json()), len(answer.json()["gifts"]))
+
+    def test_a_company_is_charged_only_for_what_is_missing(self):
+        missing = next(g["missing"] for g in self.client.get("/api/groups/").json() if g["slug"] == "dogs")
+        self.assertEqual(self.pledge(asked=20000).json()["used"], missing)
+        self.assertEqual(self.pledge().status_code, 409)
+        self.assertEqual(Pledge.objects.count(), 1)
+        self.assertFalse(any(p.raised > p.goal for p in Pet.objects.with_raised()))
+        self.assertEqual(self.pledge(group="birds").status_code, 400)
+        self.assertEqual({g["slug"] for g in self.client.get("/api/groups/").json()}, set(GROUPS))
+
+
+class PageTests(TestCase):
+    def setUp(self):
+        call_command("seed_demo", verbosity=0, stdout=open("/dev/null", "w"))
+        pages.template.cache_clear()
+        self.enterContext(mock.patch.object(pages, "template", lambda: "<head></head><body></body>"))
+
+    def test_a_shared_link_shows_the_pet_and_escapes_its_name(self):
+        pet = Pet.objects.first()
+        Pet.objects.filter(pk=pet.pk).update(name='"><script>')
+        text = self.client.get(f"/p/{pet.pk}/").content.decode()
+        self.assertIn(f"/share/{pet.species}-{pet.color}-{min(pet.colors, 2)}.png", text)
+        self.assertNotIn("<script>", text)
+        Pet.objects.filter(pk=pet.pk).update(name="Milo", adopted=True)
+        self.assertIn("Milo has found a home", self.client.get(f"/p/{pet.pk}/").content.decode())
+        self.assertEqual((self.client.get("/").status_code, self.client.get("/p/9999/").status_code), (200, 404))

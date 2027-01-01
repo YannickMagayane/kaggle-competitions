@@ -1,17 +1,19 @@
 """The API. See docs/api.md."""
 from django.contrib.auth import authenticate, login, logout
 from django.db import transaction
+from django.db.models import Q
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
 from rest_framework import generics, serializers, status
 from rest_framework.decorators import api_view, permission_classes, throttle_classes
 from rest_framework.exceptions import PermissionDenied
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 
-from .models import MIN_PAYMENT, Pet, Species, Sponsorship
-from .serializers import PetSerializer, SponsorshipSerializer
+from .groups import GROUPS, in_need, pay
+from .models import MIN_PAYMENT, Pet, Pledge, Species, Sponsorship
+from .serializers import KeysSerializer, PetPageSerializer, PetSerializer, PledgeSerializer, SponsorshipSerializer, UpdateSerializer
 
 
 class SponsorThrottle(ScopedRateThrottle):
@@ -19,6 +21,14 @@ class SponsorThrottle(ScopedRateThrottle):
 
     def allow_request(self, request, view):
         view.throttle_scope = "sponsor"
+        return super().allow_request(request, view)
+
+
+class LookupThrottle(ScopedRateThrottle):
+    """Limits searches for sponsorships per address."""
+
+    def allow_request(self, request, view):
+        view.throttle_scope = "lookup"
         return super().allow_request(request, view)
 
 
@@ -78,6 +88,99 @@ def sponsor(request, pet_id):
             Sponsorship.objects.create(pet=pet, **data)
     raised = pets.get(pk=pet_id).raised
     return Response({"simulated": True, "raised": raised}, status=status.HTTP_200_OK if past else status.HTTP_201_CREATED)
+
+
+class PetPage(generics.RetrieveAPIView):
+    """One pet with its news. An adopted pet keeps its page, so that shared links still work."""
+
+    serializer_class = PetPageSerializer
+    queryset = Pet.objects.with_raised().select_related("shelter").prefetch_related("updates")
+
+
+@api_view(["POST"])
+@permission_classes([AllowAny])
+@throttle_classes([LookupThrottle])
+def my_sponsorships(request):
+    """News for a sponsor. The payment keys act as the password: they come in the body, so that no log keeps them."""
+    form = KeysSerializer(data=request.data)
+    form.is_valid(raise_exception=True)
+    keys = form.validated_data["keys"]
+    found = list(Sponsorship.objects.filter(Q(key__in=keys) | Q(pledge__key__in=keys))[:200])
+    pets = {p.pk: p for p in PetPage.queryset.filter(pk__in={s.pet_id for s in found})}
+    others = list(in_need().exclude(pk__in=pets))
+    answer = []
+    for s in found:
+        pet, following = pets[s.pet_id], None
+        if pet.adopted or pet.raised >= pet.goal:  # the pet needs nothing more: propose the same kind first, highest risk first
+            following = next((p for p in others if p.species == pet.species), others[0] if others else None)
+        answer.append({"id": s.pk, "amount": s.amount, "monthly": s.monthly, "created": s.created, "pet": PetPageSerializer(pet).data,
+                       "next": PetSerializer(following).data if following else None})
+    return Response(answer)
+
+
+@api_view(["GET"])
+def groups(request):
+    """Groups that a company can sponsor: how many pets need help, and how much is missing."""
+    answer = []
+    for slug, (label, facts) in GROUPS.items():
+        pets = list(in_need(**facts))
+        answer.append({"slug": slug, "label": label, "pets": len(pets), "missing": sum(p.goal - p.raised for p in pets),
+                       "first": [p.name for p in pets[:3]]})
+    return Response(answer)
+
+
+@api_view(["POST"])
+@permission_classes([AllowAny])
+@throttle_classes([SponsorThrottle])
+def pledge(request):
+    """Simulated payment of a company, shared out from the highest risk down. A retry with the same key adds nothing."""
+    form = PledgeSerializer(data=request.data)
+    form.is_valid(raise_exception=True)
+    data = {k: v for k, v in form.validated_data.items() if k != "website"}
+    with transaction.atomic():
+        saved, new = Pledge.objects.get_or_create(key=data.pop("key"), defaults=data)
+        if not new and any(getattr(saved, k) != v for k, v in data.items()):
+            return Response({"detail": "This payment key was already used."}, status=status.HTTP_409_CONFLICT)
+        if new and not pay(saved):
+            transaction.set_rollback(True)
+            return Response({"detail": "Every goal of this group is already reached."}, status=status.HTTP_409_CONFLICT)
+    gifts = [{"pet": s.pet.name, "id": s.pet_id, "amount": s.amount}
+             for s in saved.sponsorships.select_related("pet").order_by("-pet__risk", "pet_id")]
+    return Response({"simulated": True, "used": sum(g["amount"] for g in gifts), "gifts": gifts},
+                    status=status.HTTP_201_CREATED if new else status.HTTP_200_OK)
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def shelter_pets(request):
+    """The pets of the signed-in shelter, newest first, adopted ones included."""
+    return Response(list(Pet.objects.filter(shelter__owner=request.user).order_by("-id").values("id", "name", "adopted")[:200]))
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def add_update(request, pet_id):
+    """News about a pet, from its own shelter only."""
+    pet = generics.get_object_or_404(Pet, pk=pet_id, shelter__owner=request.user)
+    form = UpdateSerializer(data=request.data)
+    form.is_valid(raise_exception=True)
+    form.save(pet=pet)
+    return Response(form.data, status=status.HTTP_201_CREATED)
+
+
+class AdoptedForm(serializers.Serializer):
+    adopted = serializers.BooleanField()
+
+
+@api_view(["PUT"])
+@permission_classes([IsAuthenticated])
+def set_adopted(request, pet_id):
+    """Marks a pet as adopted, or back to waiting after a mistake. Only for its own shelter."""
+    pet = generics.get_object_or_404(Pet, pk=pet_id, shelter__owner=request.user)
+    form = AdoptedForm(data=request.data)
+    form.is_valid(raise_exception=True)
+    Pet.objects.filter(pk=pet.pk).update(**form.validated_data)
+    return Response(form.data)
 
 
 def who(user):

@@ -55,6 +55,15 @@ The model is meant to be small enough to run in the browser, so each prediction 
 - Most of the gain of the app's model over the linear one comes from one more question in the form: the breed.
 - Tried and left out: support vector and neural networks on the same vectors. They add 0.001 or less to the blend.
 
+What the order of the pets changes for the money, on random sites of 100 pets with money for 10 (out-of-fold risks):
+
+| Order | Pets that really wait, among the 10 helped |
+|---|---|
+| Random | 2.7 |
+| Oldest first | 3.7 |
+| **Model of the app** | **6.4** |
+| Blend | 7.1 |
+
 The notebook also exports totals, without any listing (`facts.json`). Share of pets still waiting after 100 days:
 
 | Photos in the listing | None | 1 | 2 to 3 | 4 to 5 | 6 or more |

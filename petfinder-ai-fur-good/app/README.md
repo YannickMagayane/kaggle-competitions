@@ -5,6 +5,9 @@ Sponsor the shelter pets that risk waiting the longest for a home. Entry for the
 ![Pets ordered by risk](docs/media/1-pets.png)
 
 - **Home:** pets ordered by their risk of waiting more than 100 days, with the reasons and a simulated sponsorship.
+- **Page of each pet:** made to be shared on WhatsApp and Facebook, with its picture and its need.
+- **Your pets:** news for sponsors, without an account. When a pet is adopted or funded, the site proposes the next one.
+- **Companies:** one gift for a whole group, highest risk first.
 - **For shelters:** describe a pet and see its risk, what raises it and what could help. The estimate runs in the browser.
 
 ## Documentation
@@ -57,4 +60,4 @@ The server computes the risk itself. Payments are simulated, limited in amount a
 
 ## To do
 
-News for sponsors, next pet after an adoption, nightly ranking with the full blend.
+Nightly ranking with the full blend, real payments, feedback from shelters.

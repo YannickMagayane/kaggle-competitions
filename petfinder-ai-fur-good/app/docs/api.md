@@ -7,6 +7,13 @@ JSON only, under `/api/`. Amounts are whole Malaysian ringgit. Errors come with 
 | `GET /pets/?species=1&page=1` | Anyone | Pets still waiting, highest risk first, 13 per page. `species`: 1 dog, 2 cat. `breed`: number in `shared/breeds.json`, 0 for any other |
 | `POST /pets/` | Shelter | Adds a pet. The server computes `risk` and ignores any value sent |
 | `POST /pets/<id>/sponsor/` | Anyone, 10 per minute | Simulated payment |
+| `GET /pets/<id>/` | Anyone | One pet with its 10 latest `updates`. Adopted pets keep their page |
+| `POST /pets/<id>/updates/` | Its shelter | News: `{"text": "..."}`, 500 characters at most |
+| `PUT /pets/<id>/adopted/` | Its shelter | `{"adopted": true}`, or false after a mistake |
+| `GET /shelter/pets/` | Shelter | Its pets: `id`, `name`, `adopted` |
+| `POST /sponsorships/` | Who holds the keys, 30 per minute | `{"keys": [...]}`, 20 at most: the sponsored pets with their news, and `next`, another pet to help once the first needs nothing more |
+| `GET /groups/` | Anyone | Groups that a company can sponsor: pets in need, ringgit missing |
+| `POST /pledges/` | Anyone, same limit as payments | Simulated payment of a company for a group |
 | `GET /session/` | Anyone | `{"shelter": name or null}`, and sets the CSRF cookie |
 | `POST /session/login/` | Anyone, 5 per minute | `username`, `password` |
 | `DELETE /session/` | Anyone | Signs out |
@@ -31,6 +38,18 @@ A sign-in, and any request sent while signed in that changes something, needs th
 | 404 | No such pet |
 | 409 | The pet was just adopted, its goal is reached, the amount is more than what is missing, or the key was used for another payment |
 | 429 | Too many requests, wait a minute |
+
+## Sponsor a group
+
+```json
+{"key": "6f0c…", "group": "not_vaccinated", "company": "Kedai Demo", "asked": 500}
+```
+
+`asked` is the most the company gives, 50 to 20000. The money goes to the highest risk first, each pet up to its goal. The answer holds `used`, what was really needed, and `gifts`, one line per pet. Same status codes as above.
+
+## Shared pages
+
+`/p/<id>/` is the page of a pet. The server adds its title, text and image for the previews of WhatsApp and Facebook.
 
 ## Fields of a pet
 

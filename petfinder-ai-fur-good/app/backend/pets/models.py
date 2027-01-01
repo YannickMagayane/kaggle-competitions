@@ -128,11 +128,33 @@ class Pet(models.Model):
         return self.name
 
 
+class Update(models.Model):
+    """News about a pet, written by its shelter for the sponsors."""
+
+    pet = models.ForeignKey(Pet, on_delete=models.CASCADE, related_name="updates")
+    text = models.CharField(max_length=500)
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created", "-id"]
+
+
+class Pledge(models.Model):
+    """One simulated payment of a company for a whole group. It is shared out as one sponsorship per pet."""
+
+    key = models.UUIDField(unique=True)
+    group = models.CharField(max_length=20)
+    company = models.CharField(max_length=60)
+    asked = models.PositiveIntegerField(help_text="Ringgit offered. The sponsorships hold what was really used")
+    created = models.DateTimeField(auto_now_add=True)
+
+
 class Sponsorship(models.Model):
     """A simulated payment. No card, e-mail or other contact detail is ever stored."""
 
     key = models.UUIDField(unique=True, default=uuid.uuid4, help_text="Sent by the browser, so a retry never pays twice")
     pet = models.ForeignKey(Pet, on_delete=models.PROTECT, related_name="sponsorships")
+    pledge = models.ForeignKey(Pledge, null=True, blank=True, on_delete=models.PROTECT, related_name="sponsorships")
     sponsor = models.CharField(max_length=40, blank=True)
     amount = models.PositiveIntegerField(help_text="Ringgit")
     monthly = models.BooleanField(default=False)

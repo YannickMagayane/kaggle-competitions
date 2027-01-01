@@ -11,6 +11,7 @@ import urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+GROUPS = {"not_vaccinated", "not_sterilised", "over_one_year", "dogs", "cats"}  # same names as in backend/pets/groups.py
 OWNER, SLUG = "yannickmagayane", "petfinder-adoption-risk"
 sys.path.insert(0, str(HERE.parent / "backend"))
 
@@ -53,7 +54,9 @@ def check(model):
 
 def check_facts(facts):
     shares = [facts["share"], *(g["share"] for k in ("photos", "words", "age") for g in facts[k])]
-    if not all(0 <= s <= 1 for s in shares):
+    money = facts["money"]
+    shares += [g[k] for g in money["groups"].values() for k in ("share", "top")] + [o["mean"] / money["funded"] for o in money["reach"].values()]
+    if set(money["groups"]) != GROUPS or not all(0 <= s <= 1 for s in shares):
         sys.exit("The notebook's totals are invalid.")
 
 
@@ -73,8 +76,10 @@ def main():
     check(model)
     app, blend = metrics["models"]["app"], metrics["models"][metrics["best"]]
     if "facts.json" in files:
-        check_facts(files["facts.json"])
-        write("facts.json", files["facts.json"])
+        # Runs older than version 6 have no "money": keep the app's own.
+        facts = {"money": json.loads((HERE / "facts.json").read_text())["money"], **files["facts.json"]}
+        check_facts(facts)
+        write("facts.json", facts)
     (HERE / "risk_model.json").write_text(json.dumps(model, separators=(",", ":")) + "\n")
     write("scores.json", {
         "notebook": f"https://www.kaggle.com/code/{OWNER}/{SLUG}", "app_auc": app["auc"], "app_top": app["precision_top_10pct"],

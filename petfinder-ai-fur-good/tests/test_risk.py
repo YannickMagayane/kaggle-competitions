@@ -110,3 +110,12 @@ def test_facts_hold_totals_only(listings):
         assert sum(g["listings"] for g in found[name]) == found["listings"] == len(listings)
         weighted = sum(g["share"] * g["listings"] for g in found[name]) / len(listings)
         assert abs(weighted - found["share"]) < 1e-9
+
+
+def test_a_better_order_helps_more_pets_that_wait(listings):
+    y = (listings["AdoptionSpeed"] == 4).to_numpy(int)
+    money = r.who_gets_help(listings, y, {"app": y + 0.0, "blend": -y - 0.0}, rounds=50)
+    reach = money["reach"]
+    assert reach["app"]["mean"] > reach["random"]["mean"] > reach["blend"]["mean"]
+    assert set(money["groups"]) == {"not_vaccinated", "not_sterilised", "over_one_year", "dogs", "cats"}
+    assert money["groups"]["dogs"]["listings"] + money["groups"]["cats"]["listings"] == len(listings)
