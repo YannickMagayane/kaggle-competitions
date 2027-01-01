@@ -5,8 +5,8 @@
 ## In short
 
 - **Problem:** estimate the price of a listing from its city, place, size, room type and ratings.
-- **Model:** blend of eleven LightGBM, XGBoost and CatBoost models.
-- **Result:** cross-validation RMSE 102.17, public score 93.91 (January 1, 2027).
+- **Model:** blend of sixteen models: LightGBM, XGBoost, CatBoost and two neural networks.
+- **Result:** cross-validation RMSE 102.09, public score 93.89 (January 1, 2027).
 - **Tools:** Python, LightGBM, XGBoost, CatBoost, scikit-learn, pandas, SciPy.
 
 ## Data
@@ -18,7 +18,7 @@
 `kernel_models/train.py` runs on Kaggle with a GPU:
 
 - LightGBM, XGBoost and CatBoost models on the same five folds, most of them on the log price;
-- second version, now running: two neural networks and three LightGBM variants that learn a power of the price or use deeper trees;
+- two neural networks, and three LightGBM variants that learn a power of the price or use deeper trees;
 - mean price per place (exact point, block, area...), computed inside each training fold;
 - fixed numbers of rounds, no early stopping, so no score is tuned on its own validation fold;
 - a blend with non-negative weights, scored on a different split than the one used to fit them.
@@ -27,19 +27,24 @@ Only my own models are used, no public predictions.
 
 ## Results
 
-First version, eleven models. Out-of-fold RMSE on the 192,681 training rows:
+Out-of-fold RMSE on the 192,681 training rows:
 
 | Model | RMSE |
 |---|---|
 | LightGBM, log price | 102.45 |
+| LightGBM, fourth root of the price | 102.57 |
 | XGBoost, log price | 102.73 |
 | LightGBM, log price, place prices, small trees | 102.74 |
 | LightGBM, log price, place prices | 102.83 |
+| Neural network, log price | 102.84 |
 | CatBoost, log price, place prices | 103.24 |
 | XGBoost, price, place prices | 103.26 |
-| **Blend of the eleven models** | **102.17** |
+| Blend of the first eleven models | 102.17 |
+| **Blend of the sixteen models** | **102.09** |
 
-Public score of the blend: **93.91**. It is lower than the cross-validation score, because a few very expensive listings weigh a lot (see below).
+Ten of the sixteen models keep a weight in the blend, the two networks included.
+
+Public score of the blend: **93.89**, against 93.91 for the first version. It is lower than the cross-validation score, because a few very expensive listings weigh a lot (see below).
 
 ### Why the two scores differ
 

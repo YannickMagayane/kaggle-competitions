@@ -9,7 +9,7 @@ My solutions to [Kaggle](https://www.kaggle.com/yannickmagayane) competitions: r
 | Competition | Topic | Metric | Cross-validation | Public score |
 |---|---|---|---|---|
 | [Playground S6E12](playground-s6e12/) | Employee attrition | ROC AUC | 0.837812 | 0.83890, **final 0.83887, rank 258 of 3,524** |
-| [Predict Rental Price](playground-predict-rental-price/) | Short-term rental prices | RMSE (lower is better) | 102.17 | 93.91 |
+| [Predict Rental Price](playground-predict-rental-price/) | Short-term rental prices | RMSE (lower is better) | 102.09 | 93.89 |
 | [PetFinder.my: AI Fur Good](petfinder-ai-fur-good/) | Fundraising app for animal shelters | Jury (risk model: ROC AUC) | 0.801 | no public score |
 
 The public score covers only part of the test data, so the final ranking may differ.
