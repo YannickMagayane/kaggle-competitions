@@ -42,6 +42,11 @@ def test_photos_are_sorted_and_limited(tmp_path):
     assert [p.stem for p in paths] == ["a-1", "a-2", "c-1"] and owners.tolist() == [0, 0, 2]
 
 
+def test_mean_per_pet_ignores_length_and_handles_missing_photos():
+    out = r.mean_per_pet(np.array([[2.0, 0], [0, 5], [3, 0]]), np.array([0, 0, 2]), 3)
+    np.testing.assert_allclose(out, [[0.5, 0.5], [0, 0], [1, 0]])
+
+
 def test_the_model_beats_the_baselines(listings):
     y, risks = r.evaluate(listings, {m: r.MODELS[m] for m in ("linear", "trees", "speed_trees")})
     assert min(r.measure(y, risks[m])["auc"] for m in ("linear", "trees", "speed_trees")) > 0.6 > r.measure(y, risks["constant"])["auc"]

@@ -58,6 +58,14 @@ def photo_files(folder, pets, most=4):
     return paths, np.array(owners, dtype=int)
 
 
+def mean_per_pet(vectors, owners, n):
+    """Mean of the unit vectors of each pet's photos. Pets without a photo get zeros."""
+    unit = vectors / np.linalg.norm(vectors, axis=1, keepdims=True)
+    out, count = np.zeros((n, vectors.shape[1]), "float32"), np.bincount(owners, minlength=n)
+    np.add.at(out, owners, unit)
+    return out / np.maximum(count, 1)[:, None]
+
+
 def features(frame):
     X = frame[CATEGORIES].astype(str)
     text = frame["Description"].fillna("")
