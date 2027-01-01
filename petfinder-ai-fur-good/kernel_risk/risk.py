@@ -116,17 +116,37 @@ class SpeedTrees(Trees):
         return np.stack([1 - p, p], 1)
 
 
+class Cat:
+    """CatBoost, with every category and the breed handled as such."""
+
+    columns = [*CATEGORIES, "Breed1", *MORE_CATEGORIES]
+
+    def table(self, X):
+        return X.drop(columns="Description").astype(dict.fromkeys(self.columns, str))
+
+    def fit(self, X, y):
+        from catboost import CatBoostClassifier
+        self.model = CatBoostClassifier(iterations=900, depth=6, learning_rate=0.03, l2_leaf_reg=8, random_seed=0, verbose=0,
+                                        allow_writing_files=False, cat_features=self.columns).fit(self.table(X), y)
+        return self
+
+    def predict_proba(self, X):
+        return self.model.predict_proba(self.table(X))
+
+
 def measure(y, p):
     top = np.argsort(-p, kind="stable")[:max(1, len(y) // 10)]
     return {"auc": roc_auc_score(y, p), "average_precision": average_precision_score(y, p),
             "precision_top_10pct": y[top].mean(), "brier": brier_score_loss(y, p)}
 
 
-def evaluate(frame):
+MODELS = {"linear": linear, "linear_text": linear_text, "trees": Trees, "speed_trees": SpeedTrees, "cat": Cat}
+
+
+def evaluate(frame, models=MODELS):
     """Out-of-fold risk of every model. Returns (target, {name: risk})."""
     X, y = features(frame), (frame["AdoptionSpeed"] == 4).to_numpy(int)
     speed = frame["AdoptionSpeed"].to_numpy(int)
-    models = {"linear": linear, "linear_text": linear_text, "trees": Trees, "speed_trees": SpeedTrees}
     out = {m: np.zeros(len(y)) for m in ("constant", "age_rule", *models)}
     for tr, va in StratifiedGroupKFold(FOLDS, shuffle=True, random_state=SEED).split(X, y, frame["RescuerID"]):
         out["constant"][va] = y[tr].mean()
@@ -135,7 +155,7 @@ def evaluate(frame):
         out["age_rule"][va] = [rates[a] for a in ages[va]]
         for name, make in models.items():
             out[name][va] = make().fit(X.iloc[tr], (speed if make is SpeedTrees else y)[tr]).predict_proba(X.iloc[va])[:, 1]
-    out["mean"] = (out["linear_text"] + out["trees"]) / 2
+    out["mean"] = np.mean([out[m] for m in models if m != "linear"], axis=0)
     return y, out
 
 

@@ -36,7 +36,7 @@ def test_writing_handles_empty_and_foreign_text():
 
 
 def test_the_model_beats_the_baselines(listings):
-    y, risks = r.evaluate(listings)
+    y, risks = r.evaluate(listings, {m: r.MODELS[m] for m in ("linear", "trees", "speed_trees")})
     assert min(r.measure(y, risks[m])["auc"] for m in ("linear", "trees", "speed_trees")) > 0.6 > r.measure(y, risks["constant"])["auc"]
 
 
