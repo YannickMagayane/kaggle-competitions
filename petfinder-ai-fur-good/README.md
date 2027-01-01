@@ -8,11 +8,19 @@
 
 The model is meant to be small enough to run in the browser, so each prediction costs nothing.
 
+## In short
+
+- **Problem:** some pets wait for months, and donations rarely reach them first.
+- **Data:** 14,993 listings of dogs and cats from PetFinder.my, with their photos, descriptions and adoption speed.
+- **Model:** predicts the risk of waiting more than 100 days, from the facts, the photos and the text.
+- **Result:** 73 % of the pets judged most at risk really wait, against 38 % with a rule on age.
+- **Tools:** Python, LightGBM, CatBoost, scikit-learn, PyTorch, DINOv2, CLIP, multilingual E5.
+
 ## Status
 
 | Part | State |
 |---|---|
-| Waiting-risk model (`kernel_risk/`) | first version done, AUC 0.758 |
+| Waiting-risk model (`kernel_risk/`) | second version done, AUC 0.801 |
 | Web app with simulated payments | to do |
 | Live demo, video and writeup | to do |
 
@@ -33,11 +41,18 @@ The model is meant to be small enough to run in the browser, so each prediction 
 |---|---|---|
 | Rule on age only | 0.618 | 38 % |
 | Linear, small enough for the browser | 0.717 | 58 % |
-| Linear with the words of the description | 0.728 | 61 % |
-| LightGBM | 0.751 | 64 % |
-| **Mean of LightGBM and linear with text** | **0.758** | **66 %** |
+| Linear with the words of the description | 0.728 | 62 % |
+| LightGBM, without photos | 0.758 | 67 % |
+| Photo and text vectors only | 0.767 | 66 % |
+| LightGBM with photo and text vectors | 0.789 | 70 % |
+| **Blend of all models** | **0.801** | **73 %** |
 
-The predicted risks are close to the real rates: 63 % predicted and 66 % real in the highest tenth, 7 % and 5 % in the lowest. The weakest group is pets without a photo (341 listings, AUC 0.647). `kernel_risk/metrics.json` holds every score, and `kernel_risk/model.json` the linear model for the app.
+- The blend gains 0.043 over LightGBM without photos (95 % interval: 0.034 to 0.050).
+- The predicted risks are close to the real rates: 74 % predicted and 73 % real in the highest tenth, 3 % and 2 % in the lowest.
+- The weakest group is pets without a photo: 341 listings, AUC 0.685.
+- The first version, without photos, scored 0.758.
+
+`kernel_risk/metrics.json` holds every score, and `kernel_risk/model.json` the linear model for the app. The blend needs a GPU, so the app can use it for a nightly ranking and keep the linear model for instant answers.
 
 ```bash
 # put your Kaggle username in kernel_risk/kernel-metadata.json first
