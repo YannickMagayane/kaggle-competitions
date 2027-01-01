@@ -15,7 +15,7 @@ def listings():
     rng, n = np.random.default_rng(0), 1200
     frame = pd.DataFrame({c: rng.integers(1, 4, n) for c in r.CATEGORIES})
     frame = frame.assign(Type=rng.integers(1, 3, n), Age=rng.integers(0, 60, n), Fee=rng.choice([0, 50], n), Quantity=1,
-                         PhotoAmt=rng.integers(0, 6, n), VideoAmt=0, Breed1=rng.choice([265, 307], n), Breed2=0, Color2=2,
+                         PhotoAmt=rng.integers(0, 6, n), VideoAmt=0, Breed1=rng.choice([265, 307], n), Breed2=0, Color2=2, State=rng.choice([41326, 41401], n),
                          Color3=0, Name=rng.choice(["Milo", "No Name Yet", None], n),
                          Description=rng.choice(["a very sweet dog looking for a home", None], n),
                          RescuerID=rng.integers(0, 200, n).astype(str), PetID=[f"p{i}" for i in range(n)])

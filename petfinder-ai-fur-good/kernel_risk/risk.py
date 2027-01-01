@@ -24,6 +24,7 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 CATEGORIES = ["Type", "Gender", "MaturitySize", "FurLength", "Vaccinated", "Dewormed", "Sterilized", "Health", "Color1"]
 NUMBERS = ["log_age", "baby", "log_fee", "free", "log_photos", "no_photo", "has_video", "Quantity", "mixed_breed",
            "named", "log_words", "n_colors"]
+MORE_CATEGORIES = ["State"]  # only for the trees: the app's linear model stays small
 FOLDS, SEED = 5, 42
 
 
@@ -46,6 +47,8 @@ def features(frame):
     X["named"] = (~name.str.contains("no name") & (name.str.len() > 1)).astype(float)
     X["log_words"] = np.log1p(text.str.split().str.len())
     X["n_colors"] = (frame[["Color1", "Color2", "Color3"]] > 0).sum(axis=1).astype(float)
+    for c in MORE_CATEGORIES:
+        X[c] = frame[c].astype(int)
     X["Breed1"], X["Description"] = frame["Breed1"].astype(int), text
     return X
 
@@ -75,7 +78,7 @@ class Trees:
         import lightgbm as lgb
         params = dict(objective="binary", learning_rate=0.03, num_leaves=15, min_data_in_leaf=40, feature_fraction=0.5,
                       bagging_fraction=0.8, bagging_freq=1, lambda_l2=10, cat_smooth=50, verbose=-1, seed=0)
-        self.model = lgb.train(params, lgb.Dataset(self.table(X), y, categorical_feature=["Breed1"]), 300)
+        self.model = lgb.train(params, lgb.Dataset(self.table(X), y, categorical_feature=["Breed1", *MORE_CATEGORIES]), 300)
         return self
 
     def predict_proba(self, X):
