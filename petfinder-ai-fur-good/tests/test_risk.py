@@ -10,6 +10,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "kernel_risk"))
 import risk as r
 
 
+@pytest.fixture(autouse=True)
+def few_rounds(monkeypatch):
+    monkeypatch.setattr(r, "ROUNDS", dict.fromkeys(r.ROUNDS, 30))
+
+
 @pytest.fixture
 def listings():
     rng, n = np.random.default_rng(0), 1200

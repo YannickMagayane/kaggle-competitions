@@ -26,6 +26,7 @@ NUMBERS = ["log_age", "baby", "log_fee", "free", "log_photos", "no_photo", "has_
            "named", "log_words", "n_colors"]
 MORE_CATEGORIES = ["State", "Breed2", "Color2", "Color3"]  # only for the trees: the app's linear model stays small
 FOLDS, SEED = 5, 42
+ROUNDS = {"trees": 300, "speed_trees": 250, "cat": 900}  # fixed in advance, no early stopping
 
 
 def load():
@@ -168,7 +169,7 @@ class Trees:
         params = dict(objective="binary", learning_rate=0.03, num_leaves=15, min_data_in_leaf=40, feature_fraction=0.5,
                       bagging_fraction=0.8, bagging_freq=1, lambda_l2=10, cat_smooth=50, verbose=-1)
         data = lgb.Dataset(self.table(X), y, categorical_feature=["Breed1", *MORE_CATEGORIES], free_raw_data=False)
-        self.models = [lgb.train({**params, "seed": seed}, data, 300) for seed in range(3)]
+        self.models = [lgb.train({**params, "seed": seed}, data, ROUNDS["trees"]) for seed in range(3)]
         return self
 
     def predict_proba(self, X):
@@ -184,7 +185,7 @@ class SpeedTrees(Trees):
         params = dict(objective="multiclass", num_class=5, learning_rate=0.03, num_leaves=12, min_data_in_leaf=40,
                       feature_fraction=0.5, bagging_fraction=0.8, bagging_freq=1, lambda_l2=10, cat_smooth=50, verbose=-1)
         data = lgb.Dataset(self.table(X), speed, categorical_feature=["Breed1", *MORE_CATEGORIES], free_raw_data=False)
-        self.models = [lgb.train({**params, "seed": seed}, data, 250) for seed in range(3)]
+        self.models = [lgb.train({**params, "seed": seed}, data, ROUNDS["speed_trees"]) for seed in range(3)]
         return self
 
     def predict_proba(self, X):
@@ -202,7 +203,7 @@ class Cat:
 
     def fit(self, X, y):
         from catboost import CatBoostClassifier
-        self.model = CatBoostClassifier(iterations=900, depth=6, learning_rate=0.03, l2_leaf_reg=8, random_seed=0, verbose=0,
+        self.model = CatBoostClassifier(iterations=ROUNDS["cat"], depth=6, learning_rate=0.03, l2_leaf_reg=8, random_seed=0, verbose=0,
                                         allow_writing_files=False, cat_features=self.columns).fit(self.table(X), y)
         return self
 
