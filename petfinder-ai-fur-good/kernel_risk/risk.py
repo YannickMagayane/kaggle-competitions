@@ -81,7 +81,7 @@ def linear_text():
 
 
 class Trees:
-    """LightGBM on the same facts, with the breed as a category."""
+    """LightGBM on the same facts, with the breed as a category. Mean of three seeds."""
 
     @staticmethod
     def table(X):
@@ -90,12 +90,13 @@ class Trees:
     def fit(self, X, y):
         import lightgbm as lgb
         params = dict(objective="binary", learning_rate=0.03, num_leaves=15, min_data_in_leaf=40, feature_fraction=0.5,
-                      bagging_fraction=0.8, bagging_freq=1, lambda_l2=10, cat_smooth=50, verbose=-1, seed=0)
-        self.model = lgb.train(params, lgb.Dataset(self.table(X), y, categorical_feature=["Breed1", *MORE_CATEGORIES]), 300)
+                      bagging_fraction=0.8, bagging_freq=1, lambda_l2=10, cat_smooth=50, verbose=-1)
+        data = lgb.Dataset(self.table(X), y, categorical_feature=["Breed1", *MORE_CATEGORIES], free_raw_data=False)
+        self.models = [lgb.train({**params, "seed": seed}, data, 300) for seed in range(3)]
         return self
 
     def predict_proba(self, X):
-        p = self.model.predict(self.table(X))
+        p = np.mean([m.predict(self.table(X)) for m in self.models], axis=0)
         return np.stack([1 - p, p], 1)
 
 
