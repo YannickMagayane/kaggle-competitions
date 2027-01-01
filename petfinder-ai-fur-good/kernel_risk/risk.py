@@ -1,4 +1,4 @@
-"""Which pets risk waiting a long time? Model behind the sponsorship app. Runs on Kaggle (CPU).
+"""Which pets risk waiting a long time? Model behind the sponsorship app. Runs on Kaggle (GPU T4, with internet).
 
 Target: AdoptionSpeed 4, no adoption after 100 days of being listed. Only facts that a shelter types in the app are
 used: no rescuer identity and no listing history, so the same model works for a new shelter.

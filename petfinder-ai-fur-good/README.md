@@ -39,7 +39,7 @@ The predicted risks are close to the real rates: 63 % predicted and 66 % real in
 
 ```bash
 # put your Kaggle username in kernel_risk/kernel-metadata.json first
-kaggle kernels push -p kernel_risk
+kaggle kernels push -p kernel_risk --accelerator NvidiaTeslaT4
 
 # tests, on made-up listings (from this folder)
 pip install -r ../requirements-dev.txt
