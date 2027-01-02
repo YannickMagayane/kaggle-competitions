@@ -57,7 +57,7 @@ def test_cross_validation_beats_the_mean(listings):
     X, K = prepare(listings)
     y = listings["price"].to_numpy()
     T, KT = X.iloc[:100].set_axis(range(1500, 1600)), K.iloc[:100].set_axis(range(1500, 1600))
-    models = {"log": (t.lightgbm_model("regression", 60, 7), 0, True), "price": (t.lightgbm_model("tweedie", 60, 7), 1, False)}
+    models = {"log": (t.lightgbm_model("regression", 60, 7), 0, "places"), "price": (t.lightgbm_model("tweedie", 60, 7), 1, "plain")}
     preds = t.cross_validate(models, X, K, y, T, KT)
     P = np.stack([preds[m][0] for m in models], 1)
     oof, w = t.blend(P, y)
@@ -82,3 +82,60 @@ def test_the_network_learns(listings):
 def test_several_seeds_are_averaged():
     a, b = t.seed_mean(lambda seed: [np.full(3, seed), np.full(2, 10.0 * seed)], 3)
     assert a.tolist() == [1, 1, 1] and b.tolist() == [10, 10]
+
+
+def test_crowding_counts_listings_without_prices(listings):
+    X = prepare(listings)[0]
+    pool = listings.drop(columns="price")
+    C = t.crowding(X, listings, pool)
+    first = listings.iloc[0]
+    same = (pool["city"] == first["city"]) & (pool["lng"] == first["lng"])
+    assert C["n_lng"].iloc[0] == same.sum() and not C.isna().any().any()
+
+
+def test_crowding_does_not_depend_on_row_numbers(listings):
+    """The test rows are numbered after the training rows: two columns were once empty for them."""
+    X, pool = prepare(listings)[0], listings.drop(columns="price")
+    moved = X.set_axis(range(len(X), 2 * len(X)))
+    np.testing.assert_array_equal(t.crowding(X, listings, pool).to_numpy(), t.crowding(moved, listings, pool).to_numpy())
+
+
+def test_disagreement_reveals_a_broken_test_set():
+    P = np.random.default_rng(0).normal(200, 5, (4000, 5))
+    Q = P[::-1].copy()
+    assert (t.disagreement(P, Q) < 1.1).all()
+    Q[:, 2] += 20
+    assert t.disagreement(P, Q)[2] > 1.25
+
+
+def test_the_two_school_network_learns(listings):
+    pytest.importorskip("torch")
+    X, y = prepare(listings)[0], listings["price"].to_numpy()
+    real = X.iloc[:300], y[:300] * 1.3
+    model = t.two_school_network(real, listings.drop(columns="price"), epochs=25, seeds=1, width=64, members=2)
+    p, = model(X.iloc[:1200], y[:1200] / y[:1200].mean(), [X.iloc[1200:]])
+    assert t.rmse(y[1200:] / y[:1200].mean(), p) < 0.8 * y.std() / y.mean()
+
+
+def test_pairs_never_see_the_two_folds(listings):
+    X, y, fold = prepare(listings)[0], listings["price"].to_numpy(), t.folds_of(len(listings))
+    seen = []
+
+    def spy(A, target, frames):
+        seen.append(set(fold[A.index]))
+        return [np.ones(len(f)) for f in frames]
+    P = t.honest_pairs(spy, X, y)
+    assert all(len(s) == 3 for s in seen) and len(seen) == 10
+    assert (np.isnan(P) == (fold[:, None] == np.arange(5))).all()
+
+
+def test_the_correction_finds_a_group_and_ignores_its_own_fold(listings):
+    y = np.where(listings["lng"] == listings["lng"].iloc[0], 130.0, 100.0)
+    fold, n = t.folds_of(len(y)), len(y)
+    pairs = np.where(fold[:, None] == np.arange(5), np.nan, 100.0)
+    codes = t.group_codes(listings)
+    factor = t.correction(pairs, y, codes, n)
+    assert factor[y == 130].mean() > factor[y == 100].mean()
+    changed = y.copy()
+    changed[fold == 0] *= 10
+    np.testing.assert_allclose(t.correction(pairs, changed, codes, n)[fold == 0][:5] / factor[fold == 0][:5], 1, atol=0.2)
